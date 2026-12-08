@@ -11,8 +11,7 @@ export type Alert = 'ok' | 'warn' | 'bad';
 export type Item = { id:number; label:string; kind:Kind; alert:Alert; name?:string };
 export type Room = {name:string; items:Item[]};
 /** Camera distance for the biggest floor: grows with the number of rooms in a row (the layout is two rows of 6-metre rooms). */
-export const planSize = (roomCount: number) => Math.max(18, Math.ceil(Math.max(1, roomCount) / 2) * 6);
-export type Props = {rooms:Room[]; extent:number; selected:number|null; onPick:(id:number|null)=>void; modelUrls?:Record<Kind,string>};
+export type Props = {rooms:Room[]; selected:number|null; onPick:(id:number|null)=>void; modelUrls?:Record<Kind,string>};
 const states={ok:{color:'#29a787',label:'ปกติ',symbol:'✓'},warn:{color:'#e7a439',label:'เลยกำหนดบำรุงรักษา',symbol:'!'},bad:{color:'#d65d50',label:'ชำรุด / กำลังซ่อม',symbol:'×'}};
 const defaultUrls={chiller:'/models/chiller.glb',pump:'/models/pump.glb',air:'/models/air.glb',other:'/models/other.glb'};
 
@@ -61,7 +60,7 @@ function Plan({rooms,selected,onPick,modelUrls,root}:{rooms:Room[];selected:numb
  const items=L.rooms.flatMap((r:any)=>r.items);
  return <><primitive object={shell} onClick={()=>onPick(null)}/>{items.map((item:any)=><Suspense key={item.id} fallback={null}><Machine item={item} url={modelUrls[item.kind as Kind]} selected={selected===item.id} onPick={onPick}/></Suspense>)}<Projector items={items} rooms={L.rooms} root={root}/></>;
 }
-export function Building3D({rooms,extent,selected,onPick,modelUrls=defaultUrls}:Props){
+export function Building3D({rooms,selected,onPick,modelUrls=defaultUrls}:Props){
  const root=useRef<HTMLDivElement>(null);const items=rooms.flatMap(r=>r.items);const [fit,setFit]=useState(30);
  return <div ref={root} className="building-stage" style={{position:'relative',width:'100%',height:'100%',minHeight:240}}>
   <Canvas shadows dpr={[1,1.75]} gl={{alpha:true,antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:.96}} camera={{fov:29,near:.1,far:220,position:[24,29,33]}} onPointerMissed={()=>onPick(null)} fallback={<p>อุปกรณ์นี้ไม่รองรับ WebGL</p>}>

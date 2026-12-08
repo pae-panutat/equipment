@@ -8,7 +8,9 @@ import { EMPTY_FILTERS, FilterBar, type Filters } from "@/components/filter-bar"
 import { useAuth } from "@/lib/auth";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
-import { planSize, type Alert, type Kind, type Room } from "./building-3d";
+import { CountText } from "@/components/dashboard/charts";
+import { SlidingPill, useBlurSwap } from "@/components/ui/motion";
+import { type Alert, type Kind, type Room } from "./building-3d";
 import { AssetDrawer } from "./asset-drawer";
 
 // three.js is large and needs the browser: it is fetched only when this page opens, and never rendered on the server.
@@ -16,7 +18,6 @@ const Building3D = dynamic(() => import("./building-3d").then((m) => m.Building3
 
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Bangkok" });
 const TONE: Record<Alert, string> = { ok: "bg-emerald-500", warn: "bg-amber-500", bad: "bg-red-500" };
-const WORST: Alert[] = ["ok", "warn", "bad"];
 
 type Placed = { asset: AssetListItem; floor: number; room: string; alert: Alert; kind: Kind };
 
@@ -36,8 +37,6 @@ function place(a: AssetListItem, now: string): { building: string; p: Placed } |
   return { building, p: { asset: a, floor: Number(floor[1]), room, alert, kind: kindOf(a.type) } };
 }
 
-const worst = (list: Placed[]): Alert => WORST[Math.max(0, ...list.map((p) => WORST.indexOf(p.alert)))];
-
 export function BuildingView() {
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const { user } = useAuth();
@@ -50,6 +49,7 @@ export function BuildingView() {
   );
   const [chosen, setChosen] = useState<string | null>(null);
   const [floor, setFloor] = useState(1);
+  const [content, swap] = useBlurSwap();
   const [picked, setPicked] = useState<number | null>(null);
   const now = today();
 
@@ -78,7 +78,6 @@ export function BuildingView() {
     }));
   }, [placed, shown]);
 
-  const extent = useMemo(() => planSize(Math.max(2, ...floors.map((f) => new Set(placed.filter((p) => p.floor === f).map((p) => p.room)).size))), [floors, placed]);
   const needs = placed.filter((p) => p.alert !== "ok").length;
   const current = placed.find((p) => p.asset.id === picked) ?? null;
 
@@ -115,17 +114,19 @@ export function BuildingView() {
               ) : (
                 <b className="mr-1 text-lg">{name}</b>
               )}
-              <div role="tablist" aria-label="เลือกชั้น" className="flex flex-wrap gap-1.5">
+              <div role="tablist" aria-label="เลือกชั้น" className="relative flex flex-wrap gap-1.5">
+                <SlidingPill className="rounded-xl bg-primary" />
                 {floors.map((f) => (
                   <button
                     key={f}
                     type="button"
                     role="tab"
                     aria-selected={f === shown}
-                    onClick={() => (setFloor(f), setPicked(null))}
+                    data-pill={f === shown || undefined}
+                    onClick={() => f !== shown && swap(() => (setFloor(f), setPicked(null)))}
                     className={cn(
-                      "inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 text-sm font-bold",
-                      f === shown ? "border-transparent bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted",
+                      "relative z-10 inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 text-sm font-bold transition-colors",
+                      f === shown ? "border-transparent text-primary-foreground" : "border-border hover:bg-muted",
                     )}
                   >
                     ชั้น {f}
@@ -134,7 +135,7 @@ export function BuildingView() {
               </div>
             </div>
             <p className="text-sm text-muted-foreground">
-              <b className="text-foreground">{placed.length}</b> รายการ · <b className={needs ? "text-red-600 dark:text-red-400" : "text-foreground"}>{needs}</b> ต้องดูแล
+              <b className="text-foreground"><CountText text={String(placed.length)} /></b> รายการ · <b className={needs ? "text-red-600 dark:text-red-400" : "text-foreground"}><CountText text={String(needs)} /></b> ต้องดูแล
             </p>
           </div>
 
@@ -146,8 +147,8 @@ export function BuildingView() {
             ))}
           </div>
 
-          <div className="h-[max(620px,calc(100dvh-220px))]">
-            <Building3D rooms={rooms} extent={extent} selected={picked} onPick={setPicked} />
+          <div ref={content} className="h-[max(620px,calc(100dvh-220px))]">
+            <Building3D rooms={rooms} selected={picked} onPick={setPicked} />
           </div>
         </div>
       )}
