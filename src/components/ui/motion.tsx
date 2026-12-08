@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const SOFT = { opacity: 0, filter: "blur(16px)" };
 const SHARP = { opacity: 1, filter: "blur(0px)" };
+// a page between two views: faint, not gone, so a slow one never leaves an empty screen
+const AWAY = { opacity: 0.1, filter: "blur(16px)" };
 
 /**
  * One highlight that stretches and slides to the chosen item. Put it inside a `relative` box and mark the chosen item with
@@ -94,8 +96,7 @@ export function BlurIn({ when, children }: { when: string; children: React.React
       if (!href?.startsWith("/") || href === window.location.pathname || !ref.current) return;
       e.preventDefault();
       leaving.current?.cancel();
-      // not all the way to nothing: a page that is slow to arrive must not leave an empty screen
-      leaving.current = ref.current.animate([SHARP, { opacity: 0.1, filter: "blur(16px)" }], { duration: 220, easing: "ease-in", fill: "forwards" });
+      leaving.current = ref.current.animate([SHARP, AWAY], { duration: 220, easing: "ease-in", fill: "forwards" });
       window.clearTimeout(timer);
       timer = window.setTimeout(() => router.push(href), 220);
     };
@@ -106,10 +107,33 @@ export function BlurIn({ when, children }: { when: string; children: React.React
     };
   }, [router]);
 
+  // the new page stays blurred until its data has replaced the loading placeholders, then comes into focus once
   useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const hold = el.animate([AWAY, AWAY], { duration: 1, fill: "forwards" });
     leaving.current?.cancel();
-    const anim = ref.current?.animate([SOFT, SHARP], { duration: 520, easing: "ease-out" });
-    return () => anim?.cancel();
+    let enter: Animation | null = null;
+    const reveal = () => {
+      if (enter) return;
+      watch.disconnect();
+      window.clearTimeout(limit);
+      enter = el.animate([AWAY, SHARP], { duration: 520, easing: "ease-out" });
+      hold.cancel();
+    };
+    const check = () => {
+      if (el.childElementCount && !el.querySelector(".animate-pulse, .animate-spin")) reveal();
+    };
+    const watch = new MutationObserver(check);
+    watch.observe(el, { childList: true, subtree: true });
+    const limit = window.setTimeout(reveal, 1500); // a slow server: show the placeholders rather than keep the page blurred
+    check();
+    return () => {
+      watch.disconnect();
+      window.clearTimeout(limit);
+      hold.cancel();
+      enter?.cancel();
+    };
   }, [when]);
   return <div ref={ref}>{children}</div>;
 }
