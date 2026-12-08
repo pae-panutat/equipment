@@ -77,8 +77,8 @@ export function useBlurSwap<T extends HTMLElement = HTMLDivElement>() {
 }
 
 /**
- * Switching pages from a main menu: the old page blurs and fades, then the new one comes into focus. It plays again when the loading
- * placeholders give way to the real content. No filter stays behind once the new page is shown, so fixed pop-ups are not affected.
+ * Switching pages from a main menu: the old page blurs and fades, then the new one comes into focus.
+ * No filter stays behind once the new page is shown, so fixed pop-ups are not affected.
  */
 export function BlurIn({ when, children }: { when: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -107,27 +107,9 @@ export function BlurIn({ when, children }: { when: string; children: React.React
   }, [router]);
 
   useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let anim: Animation | null = null;
-    const enter = () => {
-      leaving.current?.cancel();
-      anim?.cancel();
-      anim = el.animate([SOFT, SHARP], { duration: 520, easing: "ease-out" });
-    };
-    enter();
-    const busy = () => el.querySelector(".animate-pulse") !== null;
-    let was = busy();
-    const watch = new MutationObserver(() => {
-      const is = busy();
-      if (was && !is && !el.querySelector(".rise-list")) enter(); // cards that arrive one by one are not blurred over
-      was = is;
-    });
-    watch.observe(el, { childList: true, subtree: true });
-    return () => {
-      watch.disconnect();
-      anim?.cancel();
-    };
+    leaving.current?.cancel();
+    const anim = ref.current?.animate([SOFT, SHARP], { duration: 520, easing: "ease-out" });
+    return () => anim?.cancel();
   }, [when]);
   return <div ref={ref}>{children}</div>;
 }
