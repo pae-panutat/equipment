@@ -12,6 +12,7 @@ import { NotificationBell } from "@/components/notification-bell";
 import { UserAvatar, UserIcon } from "@/components/ui/user-icon";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+import { BlurIn, SlidingPill } from "@/components/ui/motion";
 
 type NavItem = { href: string; label: string; short?: string; icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" }> };
 
@@ -37,70 +38,73 @@ function NavLinks({ onNavigate, compact = false }: { onNavigate?: () => void; co
   if (user?.role === "super_admin") groups.push({ heading: "ผู้ดูแลระบบ", items: ADMIN });
   const row = cn("grow-menu relative z-10 flex min-h-10 items-center gap-3 rounded-2xl text-sm", compact ? "justify-center px-0" : "px-3.5");
 
-  // The purple highlight is one shared pill. It sits behind the current page and follows the mouse (or keyboard focus) from item to item,
-  // then goes back to the current page when the pointer leaves the menu. It moves thickly: a short pause, the edge it is heading towards
-  // leaves first, the other edge drags behind, so it stretches and then settles instead of jumping.
+  // The purple highlight is one shared pill. It rests on the current page and, when another page is chosen, travels there. It moves like a drop of liquid: it
+  // thins into a capsule while reaching for the new item, pulls its tail in, then lands with a small wobble. Web Animations, so it also
+  // plays where Windows animation effects are off.
   const nav = useRef<HTMLElement>(null);
-  const last = useRef<{ key: string | null; top: number }>({ key: null, top: 0 });
-  const [hover, setHover] = useState<string | null>(null);
-  const [pill, setPill] = useState<{ top: number; bottom: number; transition: string } | null>(null);
+  const last = useRef<{ top: number; bottom: number } | null>(null);
+  const mark = useRef<HTMLSpanElement>(null);
+  const [pill, setPill] = useState<{ top: number; bottom: number } | null>(null);
   const activeHref = [...MAIN, ...ADMIN].find((i) => (i.href === "/" ? pathname === "/" : pathname.startsWith(i.href)))?.href ?? null;
-  const target = hover ?? activeHref;
+  const target = activeHref;
   const targetRef = useRef(target);
   targetRef.current = target;
   useLayoutEffect(() => {
-    const place = (animate: boolean) => {
+    const place = () => {
       const box = nav.current;
       const key = targetRef.current;
       const link = key ? box?.querySelector<HTMLElement>(`a[data-nav="${key}"]`) : null;
       if (!box || !link || !key) {
-        last.current = { key: null, top: 0 };
+        last.current = null;
         setPill(null);
         return;
       }
-      // layout positions (offsetTop), not getBoundingClientRect: the item under the mouse is scaled up, and the pill must not follow that
+      // layout positions (offsetTop), not getBoundingClientRect: a hovered item is scaled up, and the pill must not follow that
       const top = link.offsetTop;
       const bottom = box.offsetHeight - (link.offsetTop + link.offsetHeight);
       const prev = last.current;
-      let transition = "none"; // first appearance, resize, folding the sidebar: just be there
-      if (animate && prev.key !== null && prev.key !== key) {
-        const down = top > prev.top;
-        const lead = "480ms cubic-bezier(0.22, 1, 0.36, 1) 50ms";
-        const trail = "700ms cubic-bezier(0.65, 0, 0.35, 1) 50ms";
-        transition = down ? `bottom ${lead}, top ${trail}` : `top ${lead}, bottom ${trail}`;
-      }
-      last.current = { key, top };
-      setPill({ top, bottom, transition });
+      // nothing moved: leave a running animation alone (the observer below also reports once as soon as it starts watching)
+      if (prev && prev.top === top && prev.bottom === bottom) return;
+      last.current = { top, bottom };
+      setPill({ top, bottom });
+      if (!prev) return; // first appearance: just be there
+      // t/b: distance from the top and bottom of the menu; x: how far each side is pinched in; r: corner radius
+      const shape = (t: number, b: number, x: number, r: number) => ({ top: `${t}px`, bottom: `${b}px`, left: `${x}px`, right: `${x}px`, borderRadius: `${r}px` });
+      const down = top > prev.top;
+      const reach = shape(Math.min(prev.top, top), Math.min(prev.bottom, bottom), 22, 60);
+      // landing: first squashed against the far side (shorter, full width), then a little taller than rest, then still
+      const squash = shape(top + (down ? 7 : 0), bottom + (down ? 0 : 7), 0, 18);
+      const rebound = shape(top - (down ? 3 : 0), bottom - (down ? 0 : 3), 4, 22);
+      mark.current?.animate(
+        [
+          { ...shape(prev.top, prev.bottom, 0, 16), easing: "cubic-bezier(0.5, 0, 0.75, 0.4)" },
+          { ...reach, offset: 0.34, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
+          { ...squash, offset: 0.64, easing: "ease-in-out" },
+          { ...rebound, offset: 0.82, easing: "ease-in-out" },
+          shape(top, bottom, 0, 16),
+        ],
+        { duration: 780 },
+      );
     };
-    place(true);
+    place();
     const box = nav.current;
     if (!box) return;
-    const ro = new ResizeObserver(() => place(false)); // a layout change must not animate
+    const ro = new ResizeObserver(place);
     ro.observe(box);
     return () => ro.disconnect();
   }, [target, compact, user?.role]);
-
-  // only a real mouse (or keyboard focus) moves the pill; a touch must not leave it stuck on the last item tapped
-  const over = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
-    const a = (e.target as HTMLElement).closest<HTMLElement>("a[data-nav]");
-    if (a) setHover(a.dataset.nav ?? null);
-  };
 
   return (
     <nav
       ref={nav}
       aria-label="เมนูหลัก"
       className="relative flex flex-col"
-      onPointerOver={over}
-      onPointerLeave={() => setHover(null)}
-      onFocusCapture={(e) => setHover((e.target as HTMLElement).closest<HTMLElement>("a[data-nav]")?.dataset.nav ?? null)}
-      onBlurCapture={() => setHover(null)}
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 rounded-2xl bg-primary-soft"
-        style={pill ? { top: pill.top, bottom: pill.bottom, transition: pill.transition, opacity: 1 } : { top: 0, bottom: 0, opacity: 0 }}
+        className="pointer-events-none absolute inset-x-0 rounded-2xl bg-primary"
+        ref={mark}
+        style={pill ? { top: pill.top, bottom: pill.bottom, opacity: 1 } : { top: 0, bottom: 0, opacity: 0 }}
       />
       {groups.map((g, i) => (
         <div key={g.heading ?? "main"} role="group" aria-label={g.heading} className={cn("flex flex-col gap-1", i > 0 && "mt-3 border-t border-border pt-3")}>
@@ -114,7 +118,7 @@ function NavLinks({ onNavigate, compact = false }: { onNavigate?: () => void; co
                 data-nav={href}
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
-                className={cn(row, active ? "font-bold text-primary" : "text-muted-foreground hover:text-primary")}
+                className={cn(row, active ? "font-bold text-primary-foreground" : "text-muted-foreground hover:text-primary")}
               >
                 <Icon className="size-[18px] shrink-0" aria-hidden="true" />
                 <span className={compact ? "sr-only" : undefined}>{label}</span>
@@ -162,10 +166,11 @@ function BottomNav() {
         </div>
       )}
       <nav aria-label="เมนูหลัก" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden">
-        <div className="mx-auto flex max-w-xl">
+        <div className="relative mx-auto flex max-w-xl">
+          <SlidingPill className="rounded-full bg-primary-soft" />
           {MAIN.map(({ href, label, short, icon: Icon }) => (
             <Link key={href} href={href} aria-current={is(href) ? "page" : undefined} aria-label={label} className={cn(cell, is(href) ? "font-bold text-primary" : "text-muted-foreground")}>
-              <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-colors", is(href) && "bg-primary-soft")}>
+              <span data-pill={(is(href) && !more) || undefined} className="relative z-10 grid h-7 w-12 place-items-center">
                 <Icon className="size-5" aria-hidden="true" />
               </span>
               {short ?? label}
@@ -173,7 +178,7 @@ function BottomNav() {
           ))}
           {admin && (
             <button type="button" onClick={() => setMore((v) => !v)} aria-expanded={more} aria-label="เมนูเพิ่มเติม" className={cn(cell, adminActive || more ? "font-bold text-primary" : "text-muted-foreground")}>
-              <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-colors", (adminActive || more) && "bg-primary-soft")}>
+              <span data-pill={adminActive || more || undefined} className="relative z-10 grid h-7 w-12 place-items-center">
                 <MoreHorizontal className="size-5" aria-hidden="true" />
               </span>
               เพิ่มเติม
@@ -326,7 +331,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* the content fills all the room next to the sidebar, folded or not (centred only on very wide screens) */}
-        <main className="mx-auto w-full max-w-[1800px] px-4 pb-24 pt-6 lg:px-8 lg:py-8 print:p-0">{children}</main>
+        <main className="mx-auto w-full max-w-[1800px] px-4 pb-24 pt-6 lg:px-8 lg:py-8 print:p-0">
+          <BlurIn when={pathname}>{children}</BlurIn>
+        </main>
         <BottomNav />
       </div>
 

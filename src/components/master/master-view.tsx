@@ -10,6 +10,7 @@ import { focusField } from "@/lib/focus-field";
 import { useAuth } from "@/lib/auth";
 import { useApi } from "@/lib/use-api";
 import { Select } from "@/components/ui/select";
+import { SlidingPill, useBlurSwap } from "@/components/ui/motion";
 
 const field = "min-h-11 w-full rounded-xl border border-border bg-card px-3 text-[15px] text-foreground";
 const btn = "text-sm min-h-9 rounded-xl px-3.5 font-bold disabled:opacity-50";
@@ -43,6 +44,7 @@ function flatten(items: MasterItem[], tree: boolean): Flat[] {
 export function MasterView() {
   const { user } = useAuth();
   const [kind, setKind] = useState<MasterKind>("units");
+  const [content, swap] = useBlurSwap();
   const tab = TABS.find((t) => t.kind === kind)!;
   const data = useApi<MasterItem[]>(`/master/${kind}`);
   const [dialog, setDialog] = useState<{ item: MasterItem | null } | null>(null);
@@ -74,15 +76,17 @@ export function MasterView() {
         </button>
       </div>
 
-      <div role="tablist" aria-label="ประเภทข้อมูลหลัก" className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label="ประเภทข้อมูลหลัก" className="relative flex flex-wrap gap-2">
+        <SlidingPill className="rounded-xl bg-primary" />
         {TABS.map((t) => (
           <button
             key={t.kind}
             type="button"
             role="tab"
             aria-selected={t.kind === kind}
-            onClick={() => (setKind(t.kind), setNote(null))}
-            className={`text-sm min-h-9 rounded-xl border px-3.5 font-bold ${t.kind === kind ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-muted"}`}
+            data-pill={t.kind === kind || undefined}
+            onClick={() => t.kind !== kind && swap(() => (setKind(t.kind), setNote(null)))}
+            className={`relative z-10 text-sm min-h-9 rounded-xl border px-3.5 font-bold transition-colors ${t.kind === kind ? "border-transparent text-primary-foreground" : "border-border hover:bg-muted"}`}
           >
             {t.label}
           </button>
@@ -95,6 +99,7 @@ export function MasterView() {
         </p>
       )}
 
+      <div ref={content}>
       <Card>
         {data.loading && !data.data ? (
           <Skeleton className="h-40" />
@@ -195,6 +200,7 @@ export function MasterView() {
           </>
         )}
       </Card>
+      </div>
 
       {deleting && (
         <Modal title={`ลบ${tab.noun}`} onClose={() => setDeleting(null)}>

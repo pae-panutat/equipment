@@ -12,6 +12,8 @@ import { downloadCsv } from "@/lib/csv";
 import { formatDate, formatMonth, formatNumber } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
 import { Tooltip, useTip, type TipRef } from "@/components/dashboard/bento";
+import { CountText } from "@/components/dashboard/charts";
+import { useGrow } from "@/components/ui/motion";
 
 type Summary = { from: string; to: string; generatedOn: string; rows: { month: string; unit: string; kind: WorkOrderKind; count: number }[] };
 type Register = {
@@ -62,6 +64,7 @@ export function ReportsView() {
     const rankedUnits = [...units].sort((a, b) => unitTotal(b) - unitTotal(a)).map((u) => ({ name: u, total: unitTotal(u) }));
     return { months, units, cell, kinds, total, monthKind, unitKind, rankedUnits };
   }, [data, valid]);
+  const shares = useGrow([...(table?.kinds ?? [])].join());
 
   function exportSummary() {
     if (!data || !table) return;
@@ -94,7 +97,7 @@ export function ReportsView() {
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="rise-list grid gap-5">
       <Tooltip api={tip} />
       <div className="print:hidden">
         <h1 className="text-2xl font-bold tracking-[-0.02em] sm:text-3xl">รายงาน</h1>
@@ -132,7 +135,7 @@ export function ReportsView() {
             {/* the big picture: total, share of each kind as a ring */}
             <div className="grid items-center gap-5 rounded-2xl border border-border bg-muted/40 p-4 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-5">
               <Donut tip={tip} parts={WORK_ORDER_KINDS.map((k) => ({ label: WORK_ORDER_KIND_LABEL[k], value: table.kinds.get(k) ?? 0, color: KIND_COLOR[k] }))} total={table.total} />
-              <div className="grid gap-3">
+              <div ref={shares} className="grid gap-3">
                 {WORK_ORDER_KINDS.map((k) => {
                   const n = table.kinds.get(k) ?? 0;
                   const pct = table.total ? Math.round((n / table.total) * 100) : 0;
@@ -140,9 +143,9 @@ export function ReportsView() {
                     <div key={k}>
                       <div className="flex items-baseline justify-between gap-3 text-sm">
                         <span className="flex items-center gap-2 font-medium"><span className="size-3 rounded-full" style={{ background: KIND_COLOR[k] }} />{WORK_ORDER_KIND_LABEL[k]}</span>
-                        <span className="tabular text-muted-foreground"><b className="text-base text-foreground">{formatNumber(n)}</b> งาน · {pct}%</span>
+                        <span className="tabular text-muted-foreground"><b className="text-base text-foreground"><CountText text={formatNumber(n)} /></b> งาน · {pct}%</span>
                       </div>
-                      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-border/60"><div className="h-full rounded-full" style={{ width: `${pct}%`, background: KIND_COLOR[k] }} /></div>
+                      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-border/60"><div data-grow="x" className="h-full rounded-full" style={{ width: `${pct}%`, background: KIND_COLOR[k] }} /></div>
                     </div>
                   );
                 })}
@@ -265,19 +268,20 @@ function Donut({ parts, total, tip }: { parts: { label: string; value: number; c
   const R = 52;
   const C = 2 * Math.PI * R;
   let offset = 0;
+  const ring = useGrow<SVGSVGElement>(parts.map((p) => p.value).join());
   return (
     <div className="relative mx-auto size-40 shrink-0">
-      <svg viewBox="0 0 140 140" className="size-full -rotate-90" role="img" aria-label="สัดส่วนงานแยกตามประเภท">
+      <svg ref={ring} viewBox="0 0 140 140" className="size-full -rotate-90" role="img" aria-label="สัดส่วนงานแยกตามประเภท">
         <circle cx="70" cy="70" r={R} fill="none" stroke="var(--border)" strokeWidth="20" />
         {parts.map((p, i) => {
           const len = total ? (p.value / total) * C : 0;
-          const el = <circle key={i} cx="70" cy="70" r={R} fill="none" stroke={p.color} strokeWidth="20" strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-offset} className="cursor-pointer transition-opacity hover:opacity-80" onPointerMove={(e) => tip.current?.show(e.clientX, e.clientY, { title: p.label, rows: [{ label: "จำนวน", value: `${formatNumber(p.value)} งาน`, color: p.color }, { label: "สัดส่วน", value: `${total ? Math.round((p.value / total) * 100) : 0}%` }] })} onPointerLeave={() => tip.current?.hide()} />;
+          const el = <circle key={i} data-grow="arc" cx="70" cy="70" r={R} fill="none" stroke={p.color} strokeWidth="20" strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-offset} className="cursor-pointer transition-opacity hover:opacity-80" onPointerMove={(e) => tip.current?.show(e.clientX, e.clientY, { title: p.label, rows: [{ label: "จำนวน", value: `${formatNumber(p.value)} งาน`, color: p.color }, { label: "สัดส่วน", value: `${total ? Math.round((p.value / total) * 100) : 0}%` }] })} onPointerLeave={() => tip.current?.hide()} />;
           offset += len;
           return el;
         })}
       </svg>
       <div className="absolute inset-0 grid place-content-center text-center">
-        <div className="tabular text-3xl font-bold leading-none">{formatNumber(total)}</div>
+        <div className="tabular text-3xl font-bold leading-none"><CountText text={formatNumber(total)} /></div>
         <div className="mt-1 text-xs text-muted-foreground">งานทั้งหมด</div>
       </div>
     </div>
@@ -288,8 +292,9 @@ function Donut({ parts, total, tip }: { parts: { label: string; value: number; c
 function MonthChart({ months, monthKind, tip }: { months: string[]; monthKind: Map<string, number>; tip: TipRef }) {
   const totals = months.map((m) => WORK_ORDER_KINDS.reduce((a, k) => a + (monthKind.get(`${m}|${k}`) ?? 0), 0));
   const max = Math.max(1, ...totals);
+  const grow = useGrow([...monthKind].join());
   return (
-    <div>
+    <div ref={grow}>
       <div className="flex h-52 items-end gap-1 border-b border-border sm:gap-2" role="img" aria-label="กราฟแท่งจำนวนงานแต่ละเดือน">
         {months.map((m, i) => (
           <div
@@ -299,7 +304,7 @@ function MonthChart({ months, monthKind, tip }: { months: string[]; monthKind: M
             onPointerLeave={() => tip.current?.hide()}
           >
             <div className="tabular mb-1 text-center text-[11px] font-bold sm:text-xs">{totals[i] ? formatNumber(totals[i]) : ""}</div>
-            <div className="flex w-full flex-col-reverse overflow-hidden rounded-t-lg" style={{ height: `${(totals[i] / max) * 85}%` }}>
+            <div data-grow="y" className="flex w-full flex-col-reverse overflow-hidden rounded-t-lg" style={{ height: `${(totals[i] / max) * 85}%` }}>
               {WORK_ORDER_KINDS.map((k) => {
                 const n = monthKind.get(`${m}|${k}`) ?? 0;
                 return n ? <div key={k} style={{ flexGrow: n, background: KIND_COLOR[k] }} /> : null;
@@ -331,8 +336,9 @@ function Legend() {
 /** A horizontal bar per unit, longest first, stacked by kind of job. */
 function UnitBars({ units, unitKind, tip }: { units: { name: string; total: number }[]; unitKind: Map<string, number>; tip: TipRef }) {
   const max = Math.max(1, ...units.map((u) => u.total));
+  const grow = useGrow([...unitKind].join());
   return (
-    <div>
+    <div ref={grow}>
       <div className="grid gap-2.5">
         {units.map((u) => (
           <div
@@ -343,7 +349,7 @@ function UnitBars({ units, unitKind, tip }: { units: { name: string; total: numb
           >
             <div className="min-w-0 break-words text-sm leading-snug">{u.name}</div>
             <div className="flex items-center gap-2">
-              <div className="flex h-5 overflow-hidden rounded-full bg-border/40" style={{ width: `${Math.max(3, (u.total / max) * 100)}%` }}>
+              <div data-grow="x" className="flex h-5 overflow-hidden rounded-full bg-border/40" style={{ width: `${Math.max(3, (u.total / max) * 100)}%` }}>
                 {WORK_ORDER_KINDS.map((k) => {
                   const n = unitKind.get(`${u.name}|${k}`) ?? 0;
                   return n ? <div key={k} style={{ flexGrow: n, background: KIND_COLOR[k] }} /> : null;

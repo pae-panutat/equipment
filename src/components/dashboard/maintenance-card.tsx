@@ -5,8 +5,9 @@ import { WORK_ORDER_KIND_LABEL, type DashboardSummary, type WorkOrderKind } from
 import { Card, CardTitle } from "@/components/ui/card";
 import { formatMonth, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { niceStep, useReducedMotion, useSize, type TipRef } from "./bento";
+import { niceStep, useSize, type TipRef } from "./bento";
 import { CountText } from "./charts";
+import { useGrow } from "@/components/ui/motion";
 
 // Stacked from the bottom up in this order. Colours are the dashboard's own chart colours; red/green are kept for "late"/"fine" elsewhere.
 const KIND_COLOR: Record<WorkOrderKind, string> = { planned: "var(--primary)", inspection: "#22D3EE", repair: "#FFB800" };
@@ -130,17 +131,11 @@ const segPath = (x: number, y: number, w: number, h: number, r: number, round: b
 
 function Bars({ months, thisMonth, tip }: { months: Month[]; thisMonth: string; tip: TipRef }) {
   const [ref, { w: W, h: H }] = useSize();
-  const reduce = useReducedMotion();
-  const [grown, setGrown] = React.useState(false);
   const [hover, setHover] = React.useState<number | null>(null);
   const gid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
-  React.useEffect(() => {
-    if (!W) return;
-    const r = requestAnimationFrame(() => requestAnimationFrame(() => setGrown(true)));
-    return () => cancelAnimationFrame(r);
-  }, [W]);
 
   const n = months.length;
+  const chart = useGrow<SVGSVGElement>(`${W > 0}|${months.map((m) => `${m.month}:${m.count}:${m.due}`).join()}`);
   const hi = Math.max(1, ...months.map((m) => Math.max(m.count, m.due)));
   const step = niceStep(hi / 4);
   const mx = Math.ceil((hi * 1.12) / step) * step || step;
@@ -173,6 +168,7 @@ function Bars({ months, thisMonth, tip }: { months: Month[]; thisMonth: string; 
     <div ref={ref} className="relative mt-3 min-h-[240px] flex-1 overflow-hidden sm:min-h-[280px]">
       {W > 0 && n > 0 && (
         <svg
+          ref={chart}
           width={W}
           height={H}
           className="block"
@@ -207,6 +203,7 @@ function Bars({ months, thisMonth, tip }: { months: Month[]; thisMonth: string; 
             const dim = hover !== null && hover !== i;
             return (
               <g key={m.month} style={{ opacity: dim ? 0.5 : 1, transition: "opacity .15s" }}>
+                <g data-grow="y">
                 {kinds.map((k, ki) => {
                   const v = m.byKind[k];
                   const y0 = Y(acc), y1 = Y(acc + v);
@@ -222,10 +219,10 @@ function Bars({ months, thisMonth, tip }: { months: Month[]; thisMonth: string; 
                       stroke={open ? KIND_COLOR[k] : undefined}
                       strokeWidth={open ? 1.5 : undefined}
                       strokeDasharray={open ? "4 3" : undefined}
-                      style={reduce ? undefined : { transformBox: "fill-box", transformOrigin: "bottom", transform: grown ? "scaleY(1)" : "scaleY(0)", transition: `transform .55s cubic-bezier(.2,.8,.2,1) ${i * 25}ms` }}
                     />
                   );
                 })}
+                </g>
                 {m.count > 0 && bw >= 18 && (
                   <text x={cx(i)} y={Y(m.count) - 8} textAnchor="middle" className="fill-foreground text-[12px] font-bold">
                     {m.count}
@@ -247,10 +244,12 @@ function Bars({ months, thisMonth, tip }: { months: Month[]; thisMonth: string; 
             );
           })}
 
+          <g data-grow="wipe">
           <path d={duePath} fill="none" stroke="var(--foreground)" strokeOpacity={0.75} strokeWidth={1.75} strokeDasharray="5 4" strokeLinejoin="round" strokeLinecap="round" />
           {months.map((m, i) => (
             <circle key={m.month} cx={cx(i)} cy={Y(m.due)} r={hover === i ? 5.5 : 3.5} fill="var(--card)" stroke="var(--foreground)" strokeWidth={2} />
           ))}
+          </g>
 
           {/* one invisible column per month catches the pointer, so a thin bar is as easy to hit as a wide one */}
           {months.map((m, i) => (

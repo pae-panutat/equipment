@@ -10,18 +10,6 @@ import { formatNumber } from "@/lib/format";
 
 /* ---------------- helpers ---------------- */
 
-export function useReducedMotion() {
-  const [r, setR] = React.useState(false);
-  React.useEffect(() => {
-    const m = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setR(m.matches);
-    const on = () => setR(m.matches);
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, []);
-  return r;
-}
-
 export function useSize() {
   const ref = React.useRef<HTMLDivElement | null>(null);
   const [size, setSize] = React.useState({ w: 0, h: 0 });
