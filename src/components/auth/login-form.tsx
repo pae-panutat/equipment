@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Activity, Boxes, ClipboardCheck, IdCard, Monitor, ScanQrCode } from "lucide-react";
 import { safeNextPath, type AuthConfig } from "@shared/index";
@@ -17,6 +17,42 @@ const ERRORS: Record<string, string> = {
   cmu_domain: "ต้องใช้บัญชี @cmu.ac.th เท่านั้น",
   inactive: "บัญชีนี้ถูกปิดการใช้งาน กรุณาติดต่อผู้ดูแลระบบ",
 };
+
+// After a good sign-in the button squeezes in from left and right into a small pill, then fades away; the page changes when it is gone.
+// Web Animations (not CSS) so it still plays when the system has animation effects switched off.
+async function squeezeButton(btn: HTMLButtonElement | null, label: HTMLSpanElement | null) {
+  if (!btn || typeof btn.animate !== "function") return;
+  const box = btn.getBoundingClientRect();
+  const start = getComputedStyle(btn).opacity;
+  btn.style.justifySelf = "center";
+  btn.style.width = `${box.width}px`;
+  btn.style.overflow = "hidden";
+  btn.style.position = "relative";
+  // The colour band: the main gradient floods the button, then squeezes in and fades together with it.
+  const band = document.createElement("span");
+  band.setAttribute("aria-hidden", "true");
+  band.style.cssText = "position:absolute;inset:0;border-radius:inherit;background:var(--grad);pointer-events:none;";
+  btn.appendChild(band);
+  band.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out", fill: "forwards" });
+  label?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
+  const glow = "0 0 0 0 transparent";
+  const shrink = btn.animate(
+    [
+      { width: `${box.width}px`, opacity: start, borderRadius: "12px", boxShadow: glow },
+      { width: `${box.height}px`, opacity: 1, borderRadius: "9999px", boxShadow: "0 0 26px 4px color-mix(in oklab, var(--primary) 70%, transparent)" },
+    ],
+    { duration: 480, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" },
+  );
+  await shrink.finished.catch(() => undefined);
+  const fade = btn.animate(
+    [
+      { width: `${box.height}px`, opacity: 1, transform: "scale(1)", boxShadow: "0 0 26px 4px color-mix(in oklab, var(--primary) 70%, transparent)" },
+      { width: `${box.height}px`, opacity: 0, transform: "scale(0.5)", boxShadow: "0 0 60px 18px color-mix(in oklab, var(--primary) 0%, transparent)" },
+    ],
+    { duration: 300, easing: "ease-in", fill: "forwards" },
+  );
+  await fade.finished.catch(() => undefined);
+}
 
 const input = "min-h-10 w-full rounded-xl border border-border bg-card px-3 text-[15px] text-foreground";
 
@@ -54,6 +90,8 @@ export function LoginForm() {
     };
   }, []);
   const [busy, setBusy] = useState(false);
+  const submitBtn = useRef<HTMLButtonElement>(null);
+  const submitLabel = useRef<HTMLSpanElement>(null);
   const [error, setError] = useState<string | null>(ERRORS[sp.get("error") ?? ""] ?? null);
 
   async function submit(e: React.FormEvent) {
@@ -62,6 +100,7 @@ export function LoginForm() {
     setError(null);
     try {
       await apiSend("POST", "/auth/login", { username, password, remember });
+      await squeezeButton(submitBtn.current, submitLabel.current);
       await refresh(); // AuthProvider then moves to "/"
     } catch (err) {
       setError(err instanceof Error ? err.message : "เข้าสู่ระบบไม่สำเร็จ");
@@ -161,11 +200,12 @@ export function LoginForm() {
               Remember me
             </label>
             <button
+              ref={submitBtn}
               type="submit"
               disabled={busy}
-              className="text-sm min-h-9 rounded-xl border border-primary px-3.5 font-bold text-primary enabled:hover:bg-primary-soft disabled:opacity-50"
+              className="text-sm min-h-9 whitespace-nowrap rounded-xl border border-primary px-3.5 font-bold text-primary enabled:hover:bg-primary-soft disabled:opacity-50"
             >
-              {busy ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
+              <span ref={submitLabel}>{busy ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}</span>
             </button>
           </form>
         </Card>
