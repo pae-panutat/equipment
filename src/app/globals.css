@@ -6,15 +6,15 @@
 /* Design tokens: an indigo-blue #5357ac (with a gradient of its own shades) as the main colour. Green/amber/red stay reserved for status. */
 :root {
   color-scheme: light;
-  --background: #f6f1ff;
+  --background: #f6f5fb;
   --foreground: #1e143a;
   --card: #ffffff;
   --card-foreground: #1e143a;
   --popover: #ffffff;
   --popover-foreground: #1e143a;
-  --muted: #f0e5ff;
-  --muted-foreground: #5f5578;
-  --border: #d5c4ff;
+  --muted: #eeecf6;
+  --muted-foreground: #565068;
+  --border: #e2dff0;
   --primary: #5644d2;
   --primary-soft: #e8dcff;
   --primary-foreground: #ffffff;
@@ -32,21 +32,21 @@
 
 .dark {
   color-scheme: dark;
-  --background: #0f0b1a;
+  --background: #08060d;
   --foreground: #f3f0ff;
-  --card: #17122a;
+  --card: #110d19;
   --card-foreground: #f3f0ff;
-  --popover: #211a3a;
+  --popover: #171122;
   --popover-foreground: #f3f0ff;
-  --muted: #231b3b;
-  --muted-foreground: #afa5cc;
-  --border: #45349a;
-  --primary: #b0a0ff;
-  --primary-soft: #3b2ba0;
-  --primary-foreground: #130d28;
-  --gold: #ccbcff;
-  --grad: linear-gradient(135deg, #5b45f7 0%, #8a72ff 50%, #ccbcff 110%);
-  --ring: #b0a0ff;
+  --muted: #1a1426;
+  --muted-foreground: #a69fb8;
+  --border: #2f2545;
+  --primary: #b9a6f2;
+  --primary-soft: #2b2050;
+  --primary-foreground: #120c22;
+  --gold: #d6c9fa;
+  --grad: linear-gradient(135deg, #4a2fb0 0%, #7a5bdc 55%, #b9a6f2 115%);
+  --ring: #b9a6f2;
   --ok: #4ade80;
   --ok-soft: #12301f;
   --warn: #fbbf24;
@@ -421,23 +421,103 @@ body::before {
 /* Dark theme glass: frosted panels (a faint white wash, not the card colour, which would vanish into the background) with a thin
    light edge, over large colour blooms that give the glass something to show through. */
 .dark body {
-  background-color: #0b0816;
+  background-color: #08060d;
   background-image:
-    radial-gradient(720px 520px at 22% 8%, rgb(99 72 255 / 0.55), transparent 70%),
-    radial-gradient(620px 480px at 88% 22%, rgb(217 70 239 / 0.32), transparent 70%),
-    radial-gradient(700px 520px at 48% 68%, rgb(34 184 238 / 0.24), transparent 70%),
-    radial-gradient(760px 560px at 100% 100%, rgb(139 108 255 / 0.5), transparent 70%),
-    radial-gradient(560px 460px at 0% 100%, rgb(236 72 153 / 0.22), transparent 70%);
+    radial-gradient(760px 520px at 18% 0%, rgb(98 66 196 / 0.28), transparent 70%),
+    radial-gradient(700px 520px at 100% 100%, rgb(88 56 176 / 0.24), transparent 70%),
+    radial-gradient(500px 400px at 50% 55%, rgb(60 40 120 / 0.10), transparent 70%);
 }
+/* Glossy glass: a faint diagonal sheen, a bright top edge and a deep soft shadow. */
 .dark section.card-edge {
-  background-color: rgb(255 255 255 / 0.055);
-  border-color: rgb(255 255 255 / 0.16);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 24px 50px -24px rgb(0 0 0 / 0.75);
-  backdrop-filter: blur(24px) saturate(1.6);
+  background-color: rgb(255 255 255 / 0.03);
+  background-image: linear-gradient(135deg, rgb(255 255 255 / 0.09) 0%, rgb(255 255 255 / 0.015) 38%, rgb(255 255 255 / 0) 60%, rgb(150 120 240 / 0.05) 100%);
+  border-color: rgb(255 255 255 / 0.10);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.20), inset 0 -1px 0 rgb(0 0 0 / 0.5), 0 24px 50px -22px rgb(0 0 0 / 0.9);
+  backdrop-filter: blur(24px) saturate(1.3);
 }
 .dark aside,
 .dark header.brand-line {
-  background-color: rgb(255 255 255 / 0.045);
-  border-color: rgb(255 255 255 / 0.12);
-  backdrop-filter: blur(24px) saturate(1.6);
+  background-color: rgb(255 255 255 / 0.025);
+  background-image: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 55%);
+  border-color: rgb(255 255 255 / 0.09);
+  backdrop-filter: blur(24px) saturate(1.3);
 }
+
+/* Glass for everything else in dark: dialogs, dropdowns, hover cards, tooltips, the bottom nav and form fields. */
+.dark [role="dialog"],
+.dark .bg-popover,
+.dark .bg-popover\/95 {
+  background-color: rgb(22 16 34 / 0.62);
+  background-image: linear-gradient(135deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.015) 40%, rgb(255 255 255 / 0) 62%);
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.5), 0 28px 60px -20px rgb(0 0 0 / 0.9);
+  backdrop-filter: blur(26px) saturate(1.3);
+}
+.dark nav.bg-card\/95 {
+  background-color: rgb(255 255 255 / 0.035);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 60%);
+  border-color: rgb(255 255 255 / 0.10);
+  backdrop-filter: blur(24px) saturate(1.3);
+}
+.dark :is(input, select, textarea).bg-card {
+  background-color: rgb(255 255 255 / 0.04);
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.dark .bg-muted { background-color: rgb(255 255 255 / 0.06); }
+
+/* Depth in dark: panels and buttons stand out (bright top edge, dark bottom edge, layered shadow); fields are pressed in. */
+.dark section.card-edge {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.26),
+    inset 1px 0 0 rgb(255 255 255 / 0.06),
+    inset 0 -2px 3px rgb(0 0 0 / 0.55),
+    0 2px 4px rgb(0 0 0 / 0.5),
+    0 14px 28px -8px rgb(0 0 0 / 0.7),
+    0 34px 60px -24px rgb(70 40 160 / 0.28);
+}
+.dark aside, .dark header.brand-line {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 10px 30px -10px rgb(0 0 0 / 0.8);
+}
+.dark [role="dialog"], .dark .bg-popover, .dark .bg-popover\/95 {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -2px 3px rgb(0 0 0 / 0.55),
+    0 4px 8px rgb(0 0 0 / 0.5),
+    0 30px 70px -18px rgb(0 0 0 / 0.95),
+    0 0 40px -12px rgb(110 70 220 / 0.3);
+}
+.dark :is(input, select, textarea).bg-card {
+  background-color: rgb(0 0 0 / 0.28);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.07);
+}
+
+/* Light theme depth: white cards that sit above a cool lavender-grey page, and soft frosted layers for the floating parts. */
+html:not(.dark) body {
+  background-image:
+    radial-gradient(900px 600px at 8% 0%, rgb(124 98 255 / 0.10), transparent 70%),
+    radial-gradient(700px 520px at 100% 20%, rgb(236 120 190 / 0.07), transparent 70%),
+    radial-gradient(800px 600px at 100% 100%, rgb(90 160 240 / 0.10), transparent 70%);
+}
+html:not(.dark) section.card-edge {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    0 1px 2px rgb(40 28 90 / 0.06),
+    0 10px 24px -8px rgb(60 40 140 / 0.14),
+    0 28px 48px -28px rgb(60 40 140 / 0.18);
+}
+html:not(.dark) [role="dialog"],
+html:not(.dark) .bg-popover,
+html:not(.dark) .bg-popover\/95 {
+  background-color: rgb(255 255 255 / 0.78);
+  border-color: rgb(255 255 255 / 0.9);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 1), 0 4px 10px rgb(40 28 90 / 0.08), 0 28px 60px -20px rgb(60 40 140 / 0.35);
+  backdrop-filter: blur(22px) saturate(1.5);
+}
+html:not(.dark) header.brand-line,
+html:not(.dark) nav.bg-card\/95 {
+  background-color: rgb(255 255 255 / 0.72);
+  backdrop-filter: blur(20px) saturate(1.5);
+}
+html:not(.dark) aside { box-shadow: 1px 0 0 rgb(255 255 255 / 0.9), 10px 0 30px -14px rgb(60 40 140 / 0.18); }
+html:not(.dark) :is(input, select, textarea).bg-card { box-shadow: inset 0 1px 2px rgb(40 28 90 / 0.08); }
