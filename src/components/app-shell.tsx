@@ -141,13 +141,13 @@ function BottomNav() {
   const admin = user?.role === "super_admin";
   const is = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const adminActive = ADMIN.some((i) => is(i.href));
-  const cell = "flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[11px] leading-tight transition-colors";
+  const cell = "flex min-h-[68px] flex-1 flex-col items-center justify-center gap-1 px-1 text-xs leading-tight transition-colors";
   return (
     <>
       {more && admin && (
         <div className="fixed inset-0 z-40 lg:hidden print:hidden" onClick={() => setMore(false)}>
           <div
-            className="absolute inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] grid gap-1 rounded-2xl border border-border bg-popover p-2 shadow-2xl"
+            className="absolute inset-x-3 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] grid gap-1 rounded-2xl border border-border bg-popover p-2 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <p className="px-3 pt-1 text-xs text-muted-foreground">ผู้ดูแลระบบ</p>
@@ -165,21 +165,21 @@ function BottomNav() {
           </div>
         </div>
       )}
-      <nav aria-label="เมนูหลัก" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden">
-        <div className="relative mx-auto flex max-w-xl">
+      <nav aria-label="เมนูหลัก" className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-xl rounded-[28px] border border-border bg-card/95 px-1.5 shadow-[0_18px_40px_-12px_rgb(40_28_90/0.35),0_4px_10px_rgb(40_28_90/0.10)] backdrop-blur-xl lg:hidden print:hidden">
+        <div className="relative flex">
           <SlidingPill className="rounded-full bg-primary-soft" />
           {MAIN.map(({ href, label, short, icon: Icon }) => (
             <Link key={href} href={href} aria-current={is(href) ? "page" : undefined} aria-label={label} className={cn(cell, is(href) ? "font-bold text-primary" : "text-muted-foreground")}>
-              <span data-pill={(is(href) && !more) || undefined} className="relative z-10 grid h-7 w-12 place-items-center">
-                <Icon className="size-5" aria-hidden="true" />
+              <span data-pill={(is(href) && !more) || undefined} className="relative z-10 grid h-8 w-14 place-items-center">
+                <Icon className="size-[22px]" aria-hidden="true" />
               </span>
               {short ?? label}
             </Link>
           ))}
           {admin && (
             <button type="button" onClick={() => setMore((v) => !v)} aria-expanded={more} aria-label="เมนูเพิ่มเติม" className={cn(cell, adminActive || more ? "font-bold text-primary" : "text-muted-foreground")}>
-              <span data-pill={adminActive || more || undefined} className="relative z-10 grid h-7 w-12 place-items-center">
-                <MoreHorizontal className="size-5" aria-hidden="true" />
+              <span data-pill={adminActive || more || undefined} className="relative z-10 grid h-8 w-14 place-items-center">
+                <MoreHorizontal className="size-[22px]" aria-hidden="true" />
               </span>
               เพิ่มเติม
             </button>
@@ -331,7 +331,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* the content fills all the room next to the sidebar, folded or not (centred only on very wide screens) */}
-        <main className="mx-auto w-full max-w-[1800px] px-4 pb-24 pt-6 lg:px-8 lg:py-8 print:p-0">
+        <main className="mx-auto w-full max-w-[1800px] px-4 pb-32 pt-6 lg:px-8 lg:py-8 print:p-0">
           <BlurIn when={pathname}>{children}</BlurIn>
         </main>
         <BottomNav />
