@@ -8,8 +8,21 @@ export function CardTitle({ className, ...props }: React.ComponentProps<"h2">) {
   return <h2 className={cn("text-[17px] font-bold tracking-[-0.01em]", className)} {...props} />;
 }
 
+/** A grey block with a light band sweeping across it. */
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-xl bg-muted", className)} aria-hidden="true" />;
+  return <div className={cn("skeleton rounded-xl bg-muted", className)} aria-hidden="true" />;
+}
+
+/** A whole card as a placeholder: a title line and a few text lines inside the real card frame, so the page keeps its shape while loading. */
+export function SkeletonCard({ className, lines = 3 }: { className?: string; lines?: number }) {
+  return (
+    <Card className={cn("grid content-start gap-3", className)} aria-hidden="true">
+      <Skeleton className="h-6 w-2/5" />
+      {Array.from({ length: lines }, (_, i) => (
+        <Skeleton key={i} className={cn("h-4", i === lines - 1 ? "w-3/5" : "w-full")} />
+      ))}
+    </Card>
+  );
 }
 
 export function EmptyState({ title, hint }: { title: string; hint?: string }) {

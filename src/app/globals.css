@@ -123,6 +123,18 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Loading placeholders: a soft light band sweeps across every grey block. */
+.skeleton { position: relative; overflow: hidden; }
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 20%, color-mix(in oklab, var(--primary) 16%, var(--card)) 50%, transparent 80%);
+  animation: skeletonsweep 1.4s ease-in-out infinite;
+}
+@keyframes skeletonsweep { to { transform: translateX(100%); } }
+
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
@@ -137,6 +149,8 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* the slow sweep of a loading placeholder stays on even when the system asks for less animation */
+  .skeleton::after { animation-duration: 1.8s !important; animation-iteration-count: infinite !important; }
 }
 
 /* Browsers without dynamic viewport units (iOS Safari < 15.4, Chrome < 108) ignore the dvh classes: use vh there instead. */

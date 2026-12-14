@@ -12,7 +12,7 @@ import { AssetCodeLink } from "@/components/assets/asset-hover-card";
 import { AssetEditDialog } from "@/components/assets/asset-edit-dialog";
 import { QrCell } from "@/components/assets/qr-cell";
 import { StatusBadge } from "@/components/status-badge";
-import { Card, EmptyState, ErrorState, Skeleton } from "@/components/ui/card";
+import { Card, EmptyState, ErrorState, Skeleton, SkeletonCard } from "@/components/ui/card";
 import { NewBadge } from "@/components/ui/new-badge";
 import { useAuth } from "@/lib/auth";
 import { formatDate, formatNumber } from "@/lib/format";
@@ -265,7 +265,7 @@ export function AssetsView() {
             </button>
           </div>
           <ul className={cn("grid gap-3 p-3 xl:hidden", loading && "opacity-60")} aria-busy={loading}>
-            {loading && !data && Array.from({ length: 4 }, (_, i) => <li key={i}><Skeleton className="h-36" /></li>)}
+            {loading && !data && Array.from({ length: 4 }, (_, i) => <li key={i}><SkeletonCard lines={3} className="rounded-2xl p-4" /></li>)}
             {data?.items.map((a) => (
               <li key={a.id} className={cn("grow rounded-2xl border border-border bg-card p-4", fresh.has(a.id) && "fresh")}>
                 <div className="flex items-start justify-between gap-3">

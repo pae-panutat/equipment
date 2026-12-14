@@ -14,7 +14,7 @@ import {
 } from "@shared/index";
 import { EMPTY_FILTERS, FilterBar, type Filters } from "@/components/filter-bar";
 import { STATUS_DOT } from "@/components/status-badge";
-import { Card, CardTitle, EmptyState, ErrorState, Skeleton } from "@/components/ui/card";
+import { Card, CardTitle, EmptyState, ErrorState, SkeletonCard } from "@/components/ui/card";
 import { formatDate, formatDateTime, formatNumber } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
 import { useApi } from "@/lib/use-api";
@@ -54,7 +54,7 @@ function DashboardSkeleton() {
   return (
     <div className="grid gap-4 lg:grid-cols-12" aria-busy="true" aria-label="กำลังโหลดข้อมูล">
       {["lg:col-span-5", "lg:col-span-7", "lg:col-span-7", "lg:col-span-5"].map((span, i) => (
-        <Skeleton key={i} className={`h-64 rounded-[28px] ${span}`} />
+        <SkeletonCard key={i} lines={5} className={`min-h-64 ${span}`} />
       ))}
     </div>
   );
