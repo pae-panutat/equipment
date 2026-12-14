@@ -385,6 +385,10 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
   to { transform: translate3d(60px, 40px, 0) scale(1.18); }
 }
 .login-title { background: linear-gradient(100deg, var(--foreground) 10%, var(--primary) 55%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* Purple gradient button; on hover the gradient runs the other way (double-width background slides across). */
+.login-submit { background-image: linear-gradient(90deg, #5238ea 0%, #6450ff 25%, #a28aff 50%, #6450ff 75%, #5238ea 100%); background-size: 200% 100%; background-position: 0% 0; color: #fff; transition: background-position 0.5s ease, box-shadow 0.3s ease; }
+.login-submit:enabled:hover, .login-submit:enabled:focus-visible { background-position: 100% 0; box-shadow: 0 8px 24px -8px color-mix(in oklab, var(--primary) 70%, transparent); }
+.dark .login-submit { background-image: linear-gradient(90deg, #4a2fb0 0%, #7a5bdc 25%, #9a82ea 50%, #7a5bdc 75%, #4a2fb0 100%); }
 .login-card { box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent), 0 30px 80px -24px color-mix(in oklab, var(--primary) 60%, transparent); }
 @media (prefers-reduced-motion: reduce) { .login-blob { animation: none; } }
 

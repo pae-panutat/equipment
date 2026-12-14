@@ -203,7 +203,7 @@ export function LoginForm() {
               ref={submitBtn}
               type="submit"
               disabled={busy}
-              className="text-sm min-h-9 whitespace-nowrap rounded-xl border border-primary px-3.5 font-bold text-primary enabled:hover:bg-primary-soft disabled:opacity-50"
+              className="login-submit text-sm min-h-9 whitespace-nowrap rounded-xl px-3.5 font-bold disabled:opacity-50"
             >
               <span ref={submitLabel}>{busy ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}</span>
             </button>
