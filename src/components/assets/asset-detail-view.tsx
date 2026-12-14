@@ -142,7 +142,7 @@ export function AssetDetailView({ id }: { id: string }) {
   if (error || !a) return <ErrorState message={error ?? "ไม่พบอุปกรณ์"} onRetry={reload} />;
 
   return (
-    <div className="grid gap-6">
+    <div className="rise-list grid gap-6">
       <div className="print:hidden">
         <BackLink href="/assets">ทะเบียนอุปกรณ์</BackLink>
         {/* the name and its details on the left; the health score at the right end, level with the name */}

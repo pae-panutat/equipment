@@ -28,7 +28,7 @@ export function LabelsView() {
   for (let i = 0; data && i < data.items.length; i += per) sheets.push(data.items.slice(i, i + per));
 
   return (
-    <div className="grid gap-5">
+    <div className="rise-list grid gap-5">
       <style>{`@media print { @page { size: A4; margin: 0 } main { padding: 0 !important; max-width: none !important } body { background: #fff !important } body::before { display: none !important } }`}</style>
       <div className="grid gap-3 print:hidden">
         <BackLink href="/assets">ทะเบียนอุปกรณ์</BackLink>

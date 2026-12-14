@@ -117,7 +117,7 @@ export function ImportView() {
 
   const bad = outcome?.results.filter((r) => !r.ok) ?? [];
   return (
-    <div className="grid gap-5">
+    <div className="rise-list grid gap-5">
       <div>
         <BackLink href="/assets">ทะเบียนอุปกรณ์</BackLink>
         <h1 className="mt-3 text-2xl font-bold tracking-[-0.02em] sm:text-3xl">นำเข้าอุปกรณ์จากไฟล์</h1>

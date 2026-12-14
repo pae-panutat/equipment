@@ -76,7 +76,7 @@ export function CalendarView() {
   const tone = (i: CalendarItem, date: string) => (date < now ? TONE.overdue : i.kind === "job" ? TONE.job : TONE.plan);
 
   return (
-    <div className="grid gap-5">
+    <div className="rise-list grid gap-5">
       <div>
         <h1 className="text-2xl font-bold tracking-[-0.02em] sm:text-3xl">ปฏิทินงานบำรุงรักษา</h1>
         <p className="mt-1 text-muted-foreground">{canMove ? "ลากแผนไปวางวันใหม่เพื่อเลื่อนวัน หรือกดวันเพื่อดูรายการ" : "กดวันเพื่อดูรายการ"}</p>

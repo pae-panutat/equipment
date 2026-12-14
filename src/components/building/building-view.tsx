@@ -82,7 +82,7 @@ export function BuildingView() {
   const current = placed.find((p) => p.asset.id === picked) ?? null;
 
   return (
-    <div className="grid gap-5">
+    <div className="rise-list grid gap-5">
       <h1 className="text-2xl font-bold tracking-[-0.02em] sm:text-3xl">แผนภาพ 3D</h1>
 
       <FilterBar allUnitsLabel="กรุณาเลือกส่วนงาน" value={filters} onChange={(v) => (setFilters(v), setPicked(null))} />

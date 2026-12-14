@@ -67,7 +67,7 @@ export function MasterView() {
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="rise-list grid gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <h1 className="text-2xl font-bold tracking-[-0.02em] sm:text-3xl">ข้อมูลหลัก</h1>
         <button type="button" onClick={() => setDialog({ item: null })} className="text-sm inline-flex min-h-9 items-center gap-2 rounded-xl bg-primary px-3.5 font-bold text-primary-foreground hover:opacity-90">

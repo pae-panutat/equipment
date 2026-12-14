@@ -29,7 +29,7 @@ export function AuditView() {
   const { data, error, loading, reload } = useApi<Paged<HistoryItem>>("/audit", { entity: entity || undefined, from: from || undefined, to: to || undefined, page, pageSize: PAGE }, { live: true });
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE)) : 1;
   return (
-    <div className="grid gap-5">
+    <div className="rise-list grid gap-5">
       <div>
         <h1 className="text-2xl font-bold tracking-[-0.02em] sm:text-3xl">ประวัติการแก้ไข</h1>
         <p className="mt-1 text-muted-foreground">ใครแก้อะไรเมื่อไหร่ในระบบ</p>
