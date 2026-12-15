@@ -3,31 +3,37 @@
 /* Theme switch: the `dark` class on <html> (light is the default, see layout.tsx). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens: an indigo-blue #5357ac (with a gradient of its own shades) as the main colour. Green/amber/red stay reserved for status. */
+/* Design tokens. Light: forest green (white panel, pale sage cards, a dark green frame and side menu). Dark: indigo. Amber/red stay reserved for status. */
 :root {
   color-scheme: light;
-  --background: #f6f5fb;
-  --foreground: #1e143a;
+  --background: #ffffff;
+  --foreground: #0f1f17;
   --card: #ffffff;
-  --card-foreground: #1e143a;
+  --card-foreground: #0f1f17;
   --popover: #ffffff;
-  --popover-foreground: #1e143a;
-  --muted: #eeecf6;
-  --muted-foreground: #565068;
-  --border: #e2dff0;
-  --primary: #5644d2;
-  --primary-soft: #e8dcff;
+  --popover-foreground: #0f1f17;
+  --muted: #eaf0ec;
+  --muted-foreground: #52625a;
+  --border: #dfe7e2;
+  --primary: #20774a;
+  --primary-soft: #e0f2e8;
   --primary-foreground: #ffffff;
-  --gold: #a28aff;
-  --grad: linear-gradient(135deg, #5238ea 0%, #6450ff 50%, #a28aff 100%);
-  --ring: #6450ff;
+  --gold: #5fd08f;
+  --grad: linear-gradient(135deg, #2e8b56 0%, #1b5e3b 100%);
+  --ring: #2e8b56;
+  --fair: #0e7490; /* "fair" health: teal, so it never reads as "good" next to the green main colour */
+  --cat-1: #20774a; /* first colour of the category charts */
+  /* the side menu and the frame around the page panel (desktop); "fixed" keeps every piece showing the same slice of it */
+  --side-top: #2f8955;
+  --side-bottom: #16231c;
+  --frame: linear-gradient(180deg, var(--side-top) 0%, #1d4a33 45%, var(--side-bottom) 100%);
   --ok: #15803d;
   --ok-soft: #dcfce7;
   --warn: #b45309;
   --warn-soft: #fef3c7;
   --bad: #b91c1c;
   --bad-soft: #fee2e2;
-  --geo: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'69.282'%20height%3D'120'%20viewBox%3D'0%200%2069.282%20120'%3E%3Cpath%20d%3D'M0.00%20-40.00L34.64%20-20.00L34.64%2020.00L0.00%2040.00L-34.64%2020.00L-34.64%20-20.00ZM-34.64%20-20.00L0.00%200.00L34.64%20-20.00M0.00%200.00L0.00%2040.00M69.28%20-40.00L103.92%20-20.00L103.92%2020.00L69.28%2040.00L34.64%2020.00L34.64%20-20.00ZM34.64%20-20.00L69.28%200.00L103.92%20-20.00M69.28%200.00L69.28%2040.00M0.00%2080.00L34.64%20100.00L34.64%20140.00L0.00%20160.00L-34.64%20140.00L-34.64%20100.00ZM-34.64%20100.00L0.00%20120.00L34.64%20100.00M0.00%20120.00L0.00%20160.00M69.28%2080.00L103.92%20100.00L103.92%20140.00L69.28%20160.00L34.64%20140.00L34.64%20100.00ZM34.64%20100.00L69.28%20120.00L103.92%20100.00M69.28%20120.00L69.28%20160.00M34.64%2020.00L69.28%2040.00L69.28%2080.00L34.64%20100.00L0.00%2080.00L0.00%2040.00ZM0.00%2040.00L34.64%2060.00L69.28%2040.00M34.64%2060.00L34.64%20100.00'%20fill%3D'none'%20stroke%3D'%236250d8'%20stroke-opacity%3D'0.09'%20stroke-width%3D'1'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E");
+  --geo: none;
 }
 
 .dark {
@@ -47,6 +53,8 @@
   --gold: #d6c9fa;
   --grad: linear-gradient(135deg, #4a2fb0 0%, #7a5bdc 55%, #b9a6f2 115%);
   --ring: #b9a6f2;
+  --fair: var(--primary);
+  --cat-1: #5644d2;
   --ok: #4ade80;
   --ok-soft: #12301f;
   --warn: #fbbf24;
@@ -510,32 +518,73 @@ body::before {
   box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.07);
 }
 
-/* Light theme depth: white cards that sit above a cool lavender-grey page, and soft frosted layers for the floating parts. */
-html:not(.dark) body {
-  background-image:
-    radial-gradient(900px 600px at 8% 0%, rgb(124 98 255 / 0.10), transparent 70%),
-    radial-gradient(700px 520px at 100% 20%, rgb(236 120 190 / 0.07), transparent 70%),
-    radial-gradient(800px 600px at 100% 100%, rgb(90 160 240 / 0.10), transparent 70%);
-}
-html:not(.dark) section.card-edge {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 1),
-    0 1px 2px rgb(40 28 90 / 0.06),
-    0 10px 24px -8px rgb(60 40 140 / 0.14),
-    0 28px 48px -28px rgb(60 40 140 / 0.18);
-}
+/* Light theme: flat and quiet. A white page, pale sage cards with no border or shadow; only the floating parts cast a soft shadow. */
+html:not(.dark) body { background-image: none; }
+html:not(.dark) section.card-edge { background-color: #f5f7f4; border-color: transparent; box-shadow: none; }
+html:not(.dark) .card-edge:not(.filter-card)::before { display: none; }
+html:not(.dark) .filter-card::before { background: conic-gradient(from var(--edge-a), transparent 60%, #2e8b56 80%, transparent 100%); }
 html:not(.dark) [role="dialog"],
 html:not(.dark) .bg-popover,
 html:not(.dark) .bg-popover\/95 {
-  background-color: rgb(255 255 255 / 0.78);
-  border-color: rgb(255 255 255 / 0.9);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 1), 0 4px 10px rgb(40 28 90 / 0.08), 0 28px 60px -20px rgb(60 40 140 / 0.35);
-  backdrop-filter: blur(22px) saturate(1.5);
+  background-color: rgb(255 255 255 / 0.94);
+  border-color: var(--border);
+  box-shadow: 0 4px 10px rgb(15 50 32 / 0.06), 0 28px 60px -22px rgb(15 50 32 / 0.3);
+  backdrop-filter: blur(22px) saturate(1.3);
 }
-html:not(.dark) header.brand-line,
-html:not(.dark) nav.bg-card\/95 {
-  background-color: rgb(255 255 255 / 0.72);
-  backdrop-filter: blur(20px) saturate(1.5);
+html:not(.dark) :is(input, select, textarea).bg-card { box-shadow: 0 1px 2px rgb(15 50 32 / 0.05); }
+/* main buttons are green capsules with a green shadow */
+html:not(.dark) :is(a, button).bg-primary:not(:disabled) { box-shadow: 0 10px 20px -10px rgb(27 94 59 / 0.65); }
+html:not(.dark) :is(a, button).bg-primary.inline-flex, html:not(.dark) :is(a, button).bg-primary.px-3\.5 { border-radius: 9999px; }
+html:not(.dark) .brand-mark { background: linear-gradient(135deg, #2e8b56, #1b5e3b); }
+html:not(.dark) .brand-line::after { display: none; }
+html:not(.dark) .login-submit { background-image: linear-gradient(90deg, #1b5e3b 0%, #2e8b56 25%, #49b277 50%, #2e8b56 75%, #1b5e3b 100%); }
+html:not(.dark) .login-blob-3 { background-color: #2e8b56; }
+html:not(.dark) header.brand-line { background-color: rgb(255 255 255 / 0.92); border-color: transparent; }
+html:not(.dark) nav.bottom-nav { background-color: rgb(255 255 255 / 0.9); box-shadow: 0 18px 40px -12px rgb(15 60 38 / 0.35), 0 4px 10px rgb(15 60 38 / 0.1); backdrop-filter: blur(20px) saturate(1.4); }
+
+/* The overlay that draws the frame's rounded window over the panel: light desktop only. */
+.app-frame { display: none; }
+
+/* Light desktop: a dark green page that holds the side menu, with the content on a white rounded panel beside it. The chosen menu
+   item is a white tab that grows out of the panel. Screen only: printing stays plain white. */
+@media screen and (min-width: 1024px) {
+  html:not(.dark) .app-shell { --gap: 10px; --side-w: 260px; background: var(--frame) fixed; }
+  html:not(.dark) .app-shell[data-collapsed] { --side-w: 76px; }
+
+  html:not(.dark) .app-panel { margin: var(--gap) var(--gap) var(--gap) 0; border-radius: 28px; background: var(--background); min-height: calc(100dvh - 2 * var(--gap)); }
+  html:not(.dark) .app-top { top: var(--gap); border-radius: 28px 28px 0 0; background-color: var(--background); backdrop-filter: none; }
+  /* The page still scrolls with the window, so this fixed overlay keeps the frame's edges and rounded window in place. It is the
+     frame colour, masked down to seven pieces: the top, bottom and right strips plus the four inner corners of the window. */
+  html:not(.dark) .app-frame {
+    --corner: 28px;
+    display: block; position: fixed; inset: 0 0 0 var(--side-w); z-index: 35; pointer-events: none;
+    background: var(--frame) fixed;
+    mask:
+      linear-gradient(#000 0 0) top / 100% var(--gap) no-repeat,
+      linear-gradient(#000 0 0) bottom / 100% var(--gap) no-repeat,
+      linear-gradient(#000 0 0) right / var(--gap) 100% no-repeat,
+      radial-gradient(circle at 100% 100%, transparent 27.5px, #000 28px) left 0 top var(--gap) / var(--corner) var(--corner) no-repeat,
+      radial-gradient(circle at 0 100%, transparent 27.5px, #000 28px) right var(--gap) top var(--gap) / var(--corner) var(--corner) no-repeat,
+      radial-gradient(circle at 100% 0, transparent 27.5px, #000 28px) left 0 bottom var(--gap) / var(--corner) var(--corner) no-repeat,
+      radial-gradient(circle at 0 0, transparent 27.5px, #000 28px) right var(--gap) bottom var(--gap) / var(--corner) var(--corner) no-repeat;
+  }
+
+  /* inside the side menu the colour tokens turn into white-on-green */
+  html:not(.dark) .app-side {
+    --foreground: #ffffff; --muted-foreground: rgb(255 255 255 / 0.74); --border: rgb(255 255 255 / 0.16); --primary: #ffffff; --ring: #ffffff;
+    color: #ffffff; background: transparent; border-right-width: 0; box-shadow: none; overflow: hidden auto; scrollbar-width: none;
+  }
+  html:not(.dark) .app-side .brand-mark { background: rgb(255 255 255 / 0.16); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2); }
+  html:not(.dark) .app-side .nav-link:not([aria-current]) { align-self: flex-start; padding-right: 18px; border-radius: 9999px; background: rgb(255 255 255 / 0.07); }
+  html:not(.dark) .app-side .nav-link:not([aria-current]):hover { background: rgb(255 255 255 / 0.15); }
+  html:not(.dark) .app-side .nav-link[aria-current] { color: #0f2a1d; }
+  html:not(.dark) .app-side[data-collapsed] .nav-link:not([aria-current]) { align-self: center; width: 40px; padding: 0; }
+
+  /* the tab: from the chosen item to the panel's edge ("!important" outranks the running liquid animation on the right side only,
+     so it stays joined while it travels), with two inward curves where it meets the panel */
+  html:not(.dark) .app-side .nav-mark { right: calc(-1 * var(--side-pad)) !important; border-radius: 9999px 0 0 9999px !important; background: var(--background); }
+  html:not(.dark) .app-side .nav-mark::before,
+  html:not(.dark) .app-side .nav-mark::after { content: ""; position: absolute; right: 0; width: 20px; height: 20px; }
+  html:not(.dark) .app-side .nav-mark::before { bottom: 100%; background: radial-gradient(circle at 0 0, transparent 19.5px, var(--background) 20px); }
+  html:not(.dark) .app-side .nav-mark::after { top: 100%; background: radial-gradient(circle at 0 100%, transparent 19.5px, var(--background) 20px); }
 }
-html:not(.dark) aside { box-shadow: 1px 0 0 rgb(255 255 255 / 0.9), 10px 0 30px -14px rgb(60 40 140 / 0.18); }
-html:not(.dark) :is(input, select, textarea).bg-card { box-shadow: inset 0 1px 2px rgb(40 28 90 / 0.08); }

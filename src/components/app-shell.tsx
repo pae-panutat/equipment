@@ -36,9 +36,9 @@ function NavLinks({ onNavigate, compact = false }: { onNavigate?: () => void; co
   const { user } = useAuth();
   const groups: { heading?: string; items: NavItem[] }[] = [{ items: MAIN }];
   if (user?.role === "super_admin") groups.push({ heading: "ผู้ดูแลระบบ", items: ADMIN });
-  const row = cn("grow-menu relative z-10 flex min-h-10 items-center gap-3 rounded-2xl text-sm", compact ? "justify-center px-0" : "px-3.5");
+  const row = cn("nav-link grow-menu relative z-10 flex min-h-10 items-center gap-3 rounded-2xl text-sm", compact ? "justify-center px-0" : "px-3.5");
 
-  // The purple highlight is one shared pill. It rests on the current page and, when another page is chosen, travels there. It moves like a drop of liquid: it
+  // The highlight (indigo pill in dark, white tab in light) is one shared element. It rests on the current page and, when another page is chosen, travels there. It moves like a drop of liquid: it
   // thins into a capsule while reaching for the new item, pulls its tail in, then lands with a small wobble. Web Animations, so it also
   // plays where Windows animation effects are off.
   const nav = useRef<HTMLElement>(null);
@@ -102,7 +102,7 @@ function NavLinks({ onNavigate, compact = false }: { onNavigate?: () => void; co
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 rounded-2xl bg-primary"
+        className="nav-mark pointer-events-none absolute inset-x-0 rounded-2xl bg-primary"
         ref={mark}
         style={pill ? { top: pill.top, bottom: pill.bottom, opacity: 1 } : { top: 0, bottom: 0, opacity: 0 }}
       />
@@ -165,7 +165,7 @@ function BottomNav() {
           </div>
         </div>
       )}
-      <nav aria-label="เมนูหลัก" className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-xl rounded-[28px] border border-border bg-card/95 px-1.5 shadow-[0_18px_40px_-12px_rgb(40_28_90/0.35),0_4px_10px_rgb(40_28_90/0.10)] backdrop-blur-xl lg:hidden print:hidden">
+      <nav aria-label="เมนูหลัก" className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-xl bottom-nav rounded-[28px] border border-border bg-card/95 px-1.5 shadow-[0_18px_40px_-12px_rgb(40_28_90/0.35),0_4px_10px_rgb(40_28_90/0.10)] backdrop-blur-xl lg:hidden print:hidden">
         <div className="relative flex">
           <SlidingPill className="rounded-full bg-primary-soft" />
           {MAIN.map(({ href, label, short, icon: Icon }) => (
@@ -268,9 +268,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (loading || !user) return <div className="min-h-dvh" aria-busy="true" />;
 
   return (
-    <div className={cn("min-h-dvh lg:grid print:block", collapsed ? "lg:grid-cols-[76px_1fr]" : "lg:grid-cols-[260px_1fr]")}>
+    <div data-collapsed={collapsed || undefined} className={cn("app-shell min-h-dvh lg:grid print:block", collapsed ? "lg:grid-cols-[76px_1fr]" : "lg:grid-cols-[260px_1fr]")}>
       <aside
-        className={cn("sticky top-0 hidden h-dvh flex-col gap-6 overflow-hidden border-r border-border bg-card lg:flex print:hidden", collapsed ? "p-3" : "p-4")}
+        data-collapsed={collapsed || undefined}
+        style={{ "--side-pad": collapsed ? "12px" : "16px" } as React.CSSProperties}
+        className={cn("app-side sticky top-0 hidden h-dvh flex-col gap-6 overflow-hidden border-r border-border bg-card lg:flex print:hidden", collapsed ? "p-3" : "p-4")}
         aria-label="เมนูด้านข้าง"
       >
         {collapsed ? (
@@ -290,8 +292,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <NavLinks compact={collapsed} />
       </aside>
 
-      <div className="min-w-0">
-        <header className="brand-line sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-card/90 px-4 backdrop-blur lg:px-8 print:hidden">
+      <div className="app-panel min-w-0">
+        <span className="app-frame print:hidden" aria-hidden="true" />
+        <header className="app-top brand-line sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-card/90 px-4 backdrop-blur lg:px-8 print:hidden">
           {/* desktop: the hamburger at the left end of the top bar folds / opens the sidebar */}
           <button
             type="button"

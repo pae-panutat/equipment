@@ -5,7 +5,7 @@ import type { AssetHealth } from "@shared/index";
 
 const LEVEL = {
   good: { label: "สุขภาพดี", stroke: "var(--ok)", text: "text-ok" },
-  fair: { label: "พอใช้", stroke: "var(--primary)", text: "text-primary" },
+  fair: { label: "พอใช้", stroke: "var(--fair)", text: "text-[var(--fair)]" },
   watch: { label: "ควรเฝ้าระวัง", stroke: "var(--warn)", text: "text-warn" },
   replace: { label: "ควรพิจารณาเปลี่ยน", stroke: "var(--bad)", text: "text-bad" },
 } as const;
