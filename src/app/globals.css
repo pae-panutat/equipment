@@ -443,6 +443,9 @@ body::after {
   mask-image: radial-gradient(100% 100% at 0% 100%, #000, transparent 100%);
 }
 @media (min-width: 1024px) { body::after { background-image: var(--geo-pale); } }
+/* the login page draws these corners itself (.login-bg), so a second copy here would sit on top of them out of step */
+body:has(.login-bg)::before,
+body:has(.login-bg)::after { content: none; }
 @media print { body::before, body::after { display: none; } }
 /* Anything filled with the main colour (buttons, badges, tags) gets the gradient. */
 .bg-primary { background-image: var(--grad); }
