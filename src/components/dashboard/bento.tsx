@@ -154,7 +154,7 @@ export function Treemap({ items, unit, label, tip }: { items: TreeItem[]; unit: 
             key={r.name}
             href={r.href}
             aria-label={r.href ? `${r.name} ${formatNumber(r.value)} ${unit} — ดูรายการ` : undefined}
-            className={`absolute flex flex-col justify-between overflow-hidden rounded-[14px] p-3 transition-[left,top,width,height,filter] duration-700 [transition-timing-function:cubic-bezier(.2,.9,.25,1)] hover:brightness-110 motion-reduce:transition-none ${r.href ? "cursor-pointer" : ""} ${ink}`}
+            className={`tree-tile absolute flex flex-col justify-between overflow-hidden rounded-[14px] p-3 transition-[left,top,width,height,filter] duration-700 [transition-timing-function:cubic-bezier(.2,.9,.25,1)] hover:brightness-110 motion-reduce:transition-none ${r.href ? "cursor-pointer" : ""} ${ink}`}
             style={{ left: placed ? r.x : W / 2, top: placed ? r.y : H / 2, width: placed ? w : 0, height: placed ? h : 0, background: r.color }}
             onPointerMove={(e) => tip.current?.show(e.clientX, e.clientY, { title: label, rows: [{ label: r.name, value: `${formatNumber(r.value)} ${unit}`, color: r.color }, { label: "สัดส่วน", value: share }] })}
             onPointerLeave={() => tip.current?.hide()}
