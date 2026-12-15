@@ -24,7 +24,7 @@
   --fair: #0e7490; /* "fair" health: teal, so it never reads as "good" next to the green main colour */
   --cat-1: #20774a; /* first colour of the category charts */
   /* the side menu and the frame around the page panel (desktop); "fixed" keeps every piece showing the same slice of it */
-  --side-top: #2f8955;
+  --side-top: #277648; /* dark enough for white menu text to pass 4.5:1 */
   --side-bottom: #16231c;
   --frame: linear-gradient(180deg, var(--side-top) 0%, #1d4a33 45%, var(--side-bottom) 100%);
   --ok: #15803d;
@@ -520,7 +520,8 @@ body::before {
 
 /* Light theme: flat and quiet. A white page, pale sage cards with no border or shadow; only the floating parts cast a soft shadow. */
 html:not(.dark) body { background-image: none; }
-html:not(.dark) section.card-edge { background-color: #f5f7f4; border-color: transparent; box-shadow: none; }
+/* screen only: a printout stays plain white even with "background graphics" on */
+@media screen { html:not(.dark) section.card-edge { background-color: #f5f7f4; border-color: transparent; box-shadow: none; } }
 html:not(.dark) .card-edge:not(.filter-card)::before { display: none; }
 html:not(.dark) .filter-card::before { background: conic-gradient(from var(--edge-a), transparent 60%, #2e8b56 80%, transparent 100%); }
 html:not(.dark) [role="dialog"],
@@ -552,7 +553,7 @@ html:not(.dark) nav.bottom-nav { background-color: rgb(255 255 255 / 0.9); box-s
   html:not(.dark) .app-shell[data-collapsed] { --side-w: 76px; }
 
   html:not(.dark) .app-panel { margin: var(--gap) var(--gap) var(--gap) 0; border-radius: 28px; background: var(--background); min-height: calc(100dvh - 2 * var(--gap)); }
-  html:not(.dark) .app-top { top: var(--gap); border-radius: 28px 28px 0 0; background-color: var(--background); backdrop-filter: none; }
+  html:not(.dark) .app-top { position: sticky; top: var(--gap); border-radius: 28px 28px 0 0; background-color: var(--background); backdrop-filter: none; }
   /* The page still scrolls with the window, so this fixed overlay keeps the frame's edges and rounded window in place. It is the
      frame colour, masked down to seven pieces: the top, bottom and right strips plus the four inner corners of the window. */
   html:not(.dark) .app-frame {
@@ -569,16 +570,19 @@ html:not(.dark) nav.bottom-nav { background-color: rgb(255 255 255 / 0.9); box-s
       radial-gradient(circle at 0 0, transparent 27.5px, #000 28px) right var(--gap) bottom var(--gap) / var(--corner) var(--corner) no-repeat;
   }
 
+  /* the loading stripe runs along the green frame, so it is pale there */
+  html:not(.dark) .loadbar-stripe { background: #d9fbe8; }
+
   /* inside the side menu the colour tokens turn into white-on-green */
   html:not(.dark) .app-side {
-    --foreground: #ffffff; --muted-foreground: rgb(255 255 255 / 0.74); --border: rgb(255 255 255 / 0.16); --primary: #ffffff; --ring: #ffffff;
+    --foreground: #ffffff; --muted-foreground: rgb(255 255 255 / 0.94); --border: rgb(255 255 255 / 0.16); --primary: #ffffff; --ring: #ffffff;
     color: #ffffff; background: transparent; border-right-width: 0; box-shadow: none; overflow: hidden auto; scrollbar-width: none;
   }
   html:not(.dark) .app-side .brand-mark { background: rgb(255 255 255 / 0.16); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2); }
-  html:not(.dark) .app-side .nav-link:not([aria-current]) { align-self: flex-start; padding-right: 18px; border-radius: 9999px; background: rgb(255 255 255 / 0.07); }
+  html:not(.dark) .app-side .nav-link:not([aria-current]) { align-self: flex-start; padding-right: 18px; border-radius: 9999px; background: rgb(255 255 255 / 0.06); }
   html:not(.dark) .app-side .nav-link:not([aria-current]):hover { background: rgb(255 255 255 / 0.15); }
-  html:not(.dark) .app-side .nav-link[aria-current] { color: #0f2a1d; }
-  html:not(.dark) .app-side[data-collapsed] .nav-link:not([aria-current]) { align-self: center; width: 40px; padding: 0; }
+  html:not(.dark) .app-side .nav-link[aria-current] { color: #0f2a1d; outline-color: #20774a; } /* a white focus ring would vanish on the white tab */
+  html:not(.dark) .app-side[data-collapsed] .nav-link:not([aria-current]) { width: 40px; margin-inline: auto; padding: 0; }
 
   /* the tab: from the chosen item to the panel's edge ("!important" outranks the running liquid animation on the right side only,
      so it stays joined while it travels), with two inward curves where it meets the panel */
