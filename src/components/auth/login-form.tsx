@@ -113,7 +113,7 @@ export function LoginForm() {
       <div className="login-bg" aria-hidden="true">
         <span className="login-blob left-[-10%] top-[-15%] size-[520px] bg-primary" />
         <span className="login-blob right-[-8%] top-[20%] size-[460px] bg-gold [animation-delay:-6s]" />
-        <span className="login-blob login-blob-3 bottom-[-20%] left-[25%] size-[480px] bg-[#5238ea] [animation-delay:-12s]" />
+        <span className="login-blob login-blob-3 bottom-[-20%] left-[25%] size-[480px] bg-primary [animation-delay:-12s]" />
       </div>
       <div className="absolute right-4 top-4 z-10">
         <ThemeToggle />

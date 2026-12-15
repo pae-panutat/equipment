@@ -68,6 +68,16 @@ function NavLinks({ onNavigate, compact = false }: { onNavigate?: () => void; co
       last.current = { top, bottom };
       setPill({ top, bottom });
       if (!prev) return; // first appearance: just be there
+      // dark theme: a solid box whose leading edge goes first while the trailing edge catches up
+      if (document.documentElement.classList.contains("dark")) {
+        const lead = top > prev.top ? "bottom" : "top";
+        for (const edge of ["top", "bottom"] as const) {
+          const from = edge === "top" ? prev.top : prev.bottom;
+          const to = edge === "top" ? top : bottom;
+          mark.current?.animate([{ [edge]: `${from}px` }, { [edge]: `${to}px` }], { duration: edge === lead ? 360 : 550, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+        }
+        return;
+      }
       // t/b: distance from the top and bottom of the menu; x: how far each side is pinched in; r: corner radius
       const shape = (t: number, b: number, x: number, r: number) => ({ top: `${t}px`, bottom: `${b}px`, left: `${x}px`, right: `${x}px`, borderRadius: `${r}px` });
       const down = top > prev.top;

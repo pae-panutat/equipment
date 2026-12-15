@@ -3,7 +3,7 @@
 /* Theme switch: the `dark` class on <html> (light is the default, see layout.tsx). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens. Light: forest green (white panel, pale sage cards, a dark green frame and side menu). Dark: indigo. Amber/red stay reserved for status. */
+/* Design tokens. Light: forest green (white panel, pale sage cards, a dark green frame and side menu). Dark: green glass with a mint accent. Amber/red stay reserved for status. */
 :root {
   color-scheme: light;
   --background: #ffffff;
@@ -38,30 +38,33 @@
 
 .dark {
   color-scheme: dark;
-  --background: #08060d;
-  --foreground: #f3f0ff;
-  --card: #110d19;
-  --card-foreground: #f3f0ff;
-  --popover: #171122;
-  --popover-foreground: #f3f0ff;
-  --muted: #1a1426;
-  --muted-foreground: #a69fb8;
-  --border: #2f2545;
-  --primary: #b9a6f2;
-  --primary-soft: #2b2050;
-  --primary-foreground: #120c22;
-  --gold: #d6c9fa;
-  --grad: linear-gradient(135deg, #4a2fb0 0%, #7a5bdc 55%, #b9a6f2 115%);
-  --ring: #b9a6f2;
-  --fair: var(--primary);
-  --cat-1: #5644d2;
-  --ok: #4ade80;
-  --ok-soft: #12301f;
+  --background: #07100a;
+  --foreground: #ecf6ee;
+  --card: #101a13;
+  --card-foreground: #ecf6ee;
+  --popover: #132018;
+  --popover-foreground: #ecf6ee;
+  --muted: #19271d;
+  --muted-foreground: #9fb3a5;
+  --border: #25382c;
+  --primary: #84f1ad;
+  --primary-soft: #1b3a28;
+  --primary-foreground: #06210f;
+  --gold: #c9f9da;
+  --grad: linear-gradient(135deg, #92f5b8 0%, #72e39f 100%);
+  --ring: #84f1ad;
+  --fair: #67e8f9;
+  --cat-1: #1f8a55;
+  --ok: #9bdc5a; /* leaf green, so "normal" never reads as the mint of a button */
+  --ok-soft: #1f3113;
   --warn: #fbbf24;
   --warn-soft: #382a0a;
   --bad: #f87171;
   --bad-soft: #3b1414;
-  --geo: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'69.282'%20height%3D'120'%20viewBox%3D'0%200%2069.282%20120'%3E%3Cpath%20d%3D'M0.00%20-40.00L34.64%20-20.00L34.64%2020.00L0.00%2040.00L-34.64%2020.00L-34.64%20-20.00ZM-34.64%20-20.00L0.00%200.00L34.64%20-20.00M0.00%200.00L0.00%2040.00M69.28%20-40.00L103.92%20-20.00L103.92%2020.00L69.28%2040.00L34.64%2020.00L34.64%20-20.00ZM34.64%20-20.00L69.28%200.00L103.92%20-20.00M69.28%200.00L69.28%2040.00M0.00%2080.00L34.64%20100.00L34.64%20140.00L0.00%20160.00L-34.64%20140.00L-34.64%20100.00ZM-34.64%20100.00L0.00%20120.00L34.64%20100.00M0.00%20120.00L0.00%20160.00M69.28%2080.00L103.92%20100.00L103.92%20140.00L69.28%20160.00L34.64%20140.00L34.64%20100.00ZM34.64%20100.00L69.28%20120.00L103.92%20100.00M69.28%20120.00L69.28%20160.00M34.64%2020.00L69.28%2040.00L69.28%2080.00L34.64%20100.00L0.00%2080.00L0.00%2040.00ZM0.00%2040.00L34.64%2060.00L69.28%2040.00M34.64%2060.00L34.64%20100.00'%20fill%3D'none'%20stroke%3D'%23b1a3ea'%20stroke-opacity%3D'0.08'%20stroke-width%3D'1'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E");
+  --geo: none;
+  /* the backdrop behind the glass window: soft green lights on near-black. "fixed" keeps every piece showing the same slice */
+  --frame: radial-gradient(760px 520px at 24% -6%, rgb(88 150 104 / 0.34), transparent 70%), radial-gradient(620px 520px at 68% 16%, rgb(120 150 90 / 0.16), transparent 70%),
+    radial-gradient(800px 600px at 104% 102%, rgb(46 120 82 / 0.30), transparent 70%), radial-gradient(560px 460px at 0% 104%, rgb(32 96 62 / 0.26), transparent 70%), linear-gradient(#07100a, #07100a);
 }
 
 /* Tighter line spacing site-wide (Tailwind defaults are 1.43-1.5 for text-sm/base). Kept above 1.2 so Thai tone marks and vowels never clip. */
@@ -369,7 +372,7 @@ button[data-select][aria-expanded="true"] {
 @property --edge-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes edgerun { to { --edge-a: 360deg; } }
 .filter-card::before {
-  background: conic-gradient(from var(--edge-a), transparent 60%, #7454e5 80%, transparent 100%);
+  background: conic-gradient(from var(--edge-a), transparent 60%, var(--primary) 80%, transparent 100%);
   padding: 2px;
   animation: edgerun 2.5s linear infinite;
 }
@@ -407,10 +410,10 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
   to { transform: translate3d(60px, 40px, 0) scale(1.18); }
 }
 .login-title { background: linear-gradient(100deg, var(--foreground) 10%, var(--primary) 55%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-/* Purple gradient button; on hover the gradient runs the other way (double-width background slides across). */
-.login-submit { background-image: linear-gradient(90deg, #5238ea 0%, #6450ff 25%, #a28aff 50%, #6450ff 75%, #5238ea 100%); background-size: 200% 100%; background-position: 0% 0; color: #fff; transition: background-position 0.5s ease, box-shadow 0.3s ease; }
+/* Green gradient button; on hover the gradient runs the other way (double-width background slides across). */
+.login-submit { background-image: linear-gradient(90deg, #1b5e3b 0%, #2e8b56 25%, #49b277 50%, #2e8b56 75%, #1b5e3b 100%); background-size: 200% 100%; background-position: 0% 0; color: #fff; transition: background-position 0.5s ease, box-shadow 0.3s ease; }
 .login-submit:enabled:hover, .login-submit:enabled:focus-visible { background-position: 100% 0; box-shadow: 0 8px 24px -8px color-mix(in oklab, var(--primary) 70%, transparent); }
-.dark .login-submit { background-image: linear-gradient(90deg, #4a2fb0 0%, #7a5bdc 25%, #9a82ea 50%, #7a5bdc 75%, #4a2fb0 100%); }
+.dark .login-submit { background-image: linear-gradient(90deg, #5fd692 0%, #84f1ad 25%, #c2fbd8 50%, #84f1ad 75%, #5fd692 100%); color: #06210f; }
 .login-card { box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent), 0 30px 80px -24px color-mix(in oklab, var(--primary) 60%, transparent); }
 @media (prefers-reduced-motion: reduce) { .login-blob { animation: none; } }
 
@@ -430,11 +433,12 @@ body::before {
 }
 /* Anything filled with the main colour (buttons, badges, tags) gets the gradient. */
 .bg-primary { background-image: var(--grad); }
-/* A thin indigo line under the top bar. */
+/* A thin accent line under the top bar. */
 .brand-line { position: relative; }
 .brand-line::after { content: ""; position: absolute; inset: auto 0 -1px 0; height: 2px; background: linear-gradient(90deg, var(--primary), var(--gold) 55%, transparent); }
-/* The logo tile: always the indigo gradient, whatever the theme. */
-.brand-mark { background: linear-gradient(135deg, #5238ea 0%, #6450ff 50%, #a28aff 100%); color: #fff; }
+/* The logo tile. */
+.brand-mark { background: linear-gradient(135deg, #2e8b56, #1b5e3b); color: #fff; }
+.dark .brand-mark { background: linear-gradient(135deg, #92f5b8, #5fd692); color: #06210f; }
 
 /* The 3D building page: labels that float over the model (positioned by script, every frame). */
 .building-stage canvas { touch-action: none; }
@@ -444,78 +448,56 @@ body::before {
 .room-label { z-index: 1; white-space: nowrap; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; color: #354b44; background: rgb(238 238 231 / 0.75); }
 @media (max-width: 800px) { .asset-label { font-size: 9px; padding: 3px; gap: 3px; } .room-label { font-size: 9px; padding: 2px 4px; } }
 
-/* Dark theme glass: frosted panels (a faint white wash, not the card colour, which would vanish into the background) with a thin
-   light edge, over large colour blooms that give the glass something to show through. */
-.dark body {
-  background-color: #08060d;
-  background-image:
-    radial-gradient(760px 520px at 18% 0%, rgb(98 66 196 / 0.28), transparent 70%),
-    radial-gradient(700px 520px at 100% 100%, rgb(88 56 176 / 0.24), transparent 70%),
-    radial-gradient(500px 400px at 50% 55%, rgb(60 40 120 / 0.10), transparent 70%);
-}
-/* Glossy glass: a faint diagonal sheen, a bright top edge and a deep soft shadow. */
+/* Dark theme: green glass over a near-black backdrop with soft lights. Cards are thin-edged translucent panes. */
+.dark body { background-color: #07100a; background-image: var(--frame); background-repeat: no-repeat; }
 .dark section.card-edge {
-  background-color: rgb(255 255 255 / 0.03);
-  background-image: linear-gradient(135deg, rgb(255 255 255 / 0.09) 0%, rgb(255 255 255 / 0.015) 38%, rgb(255 255 255 / 0) 60%, rgb(150 120 240 / 0.05) 100%);
-  border-color: rgb(255 255 255 / 0.10);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.20), inset 0 -1px 0 rgb(0 0 0 / 0.5), 0 24px 50px -22px rgb(0 0 0 / 0.9);
-  backdrop-filter: blur(24px) saturate(1.3);
+  background-color: rgb(150 230 180 / 0.045);
+  background-image: none;
+  border-color: rgb(180 255 210 / 0.10);
+  box-shadow: inset 0 1px 0 rgb(220 255 232 / 0.07);
+  backdrop-filter: blur(24px) saturate(1.2);
 }
-.dark aside,
-.dark header.brand-line {
-  background-color: rgb(255 255 255 / 0.025);
-  background-image: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 55%);
-  border-color: rgb(255 255 255 / 0.09);
-  backdrop-filter: blur(24px) saturate(1.3);
-}
-
-/* Glass for everything else in dark: dialogs, dropdowns, hover cards, tooltips, the bottom nav and form fields. */
+.dark .card-edge:not(.filter-card)::before { display: none; }
+.dark .hero-band { --primary-foreground: #effff4; background-image: linear-gradient(135deg, #2b7a50 0%, #174a30 60%, #123724 100%); }
 .dark [role="dialog"],
 .dark .bg-popover,
 .dark .bg-popover\/95 {
-  background-color: rgb(22 16 34 / 0.62);
-  background-image: linear-gradient(135deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.015) 40%, rgb(255 255 255 / 0) 62%);
-  border-color: rgb(255 255 255 / 0.12);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.5), 0 28px 60px -20px rgb(0 0 0 / 0.9);
+  background-color: rgb(14 28 19 / 0.78);
+  border-color: rgb(180 255 210 / 0.14);
+  box-shadow: inset 0 1px 0 rgb(220 255 232 / 0.12), 0 28px 60px -20px rgb(0 0 0 / 0.9);
   backdrop-filter: blur(26px) saturate(1.3);
 }
-.dark nav.bg-card\/95 {
-  background-color: rgb(255 255 255 / 0.035);
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 60%);
-  border-color: rgb(255 255 255 / 0.10);
-  backdrop-filter: blur(24px) saturate(1.3);
-}
-.dark :is(input, select, textarea).bg-card {
-  background-color: rgb(255 255 255 / 0.04);
-  border-color: rgb(255 255 255 / 0.12);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
-}
-.dark .bg-muted { background-color: rgb(255 255 255 / 0.06); }
+.dark nav.bg-card\/95 { background-color: rgb(14 28 19 / 0.72); border-color: rgb(180 255 210 / 0.12); backdrop-filter: blur(24px) saturate(1.3); }
+.dark :is(input, select, textarea).bg-card { background-color: rgb(0 0 0 / 0.28); border-color: rgb(180 255 210 / 0.12); }
+.dark .bg-muted { background-color: rgb(180 255 210 / 0.07); }
+.dark .brand-line::after { display: none; }
+.dark header.brand-line { background-color: rgb(9 19 13 / 0.82); border-color: transparent; backdrop-filter: blur(20px); }
+.dark :is(a, button).bg-primary:not(:disabled) { box-shadow: 0 8px 22px -10px rgb(132 241 173 / 0.55); }
 
-/* Depth in dark: panels and buttons stand out (bright top edge, dark bottom edge, layered shadow); fields are pressed in. */
-.dark section.card-edge {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.26),
-    inset 1px 0 0 rgb(255 255 255 / 0.06),
-    inset 0 -2px 3px rgb(0 0 0 / 0.55),
-    0 2px 4px rgb(0 0 0 / 0.5),
-    0 14px 28px -8px rgb(0 0 0 / 0.7),
-    0 34px 60px -24px rgb(70 40 160 / 0.28);
-}
-.dark aside, .dark header.brand-line {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 10px 30px -10px rgb(0 0 0 / 0.8);
-}
-.dark [role="dialog"], .dark .bg-popover, .dark .bg-popover\/95 {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.28),
-    inset 0 -2px 3px rgb(0 0 0 / 0.55),
-    0 4px 8px rgb(0 0 0 / 0.5),
-    0 30px 70px -18px rgb(0 0 0 / 0.95),
-    0 0 40px -12px rgb(110 70 220 / 0.3);
-}
-.dark :is(input, select, textarea).bg-card {
-  background-color: rgb(0 0 0 / 0.28);
-  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.07);
+/* Dark desktop: one glass window holds the side menu and the page. Screen only. */
+@media screen and (min-width: 1024px) {
+  .dark .app-shell { --gap: 10px; --side-w: 260px; }
+  .dark .app-shell[data-collapsed] { --side-w: 76px; }
+  /* the window: its glass behind everything, its thin edge above everything that scrolls */
+  .dark .app-shell::before, .dark .app-shell::after { content: ""; position: fixed; inset: var(--gap); border-radius: 24px; pointer-events: none; }
+  .dark .app-shell::before { z-index: -1; background: rgb(120 200 150 / 0.045); }
+  .dark .app-shell::after { z-index: 36; border: 1px solid rgb(190 255 214 / 0.14); }
+  /* the page still scrolls with the window, so the backdrop is painted again around the glass to hide what scrolls past it:
+     top, bottom and right strips plus the two right-hand corners of the window */
+  .dark .app-frame {
+    display: block; position: fixed; inset: 0 0 0 var(--side-w); z-index: 35; pointer-events: none;
+    background-color: #07100a; background-image: var(--frame); background-attachment: fixed; background-repeat: no-repeat;
+    mask:
+      linear-gradient(#000 0 0) top / 100% var(--gap) no-repeat,
+      linear-gradient(#000 0 0) bottom / 100% var(--gap) no-repeat,
+      linear-gradient(#000 0 0) right / var(--gap) 100% no-repeat,
+      radial-gradient(circle at 0 100%, transparent 23.5px, #000 24px) right var(--gap) top var(--gap) / 24px 24px no-repeat,
+      radial-gradient(circle at 0 0, transparent 23.5px, #000 24px) right var(--gap) bottom var(--gap) / 24px 24px no-repeat;
+  }
+  .dark .app-side { margin: var(--gap) 0 var(--gap) var(--gap); top: var(--gap); height: calc(100dvh - 2 * var(--gap)); background: transparent; border-color: rgb(190 255 214 / 0.10); box-shadow: none; overflow: hidden auto; scrollbar-width: none; }
+  .dark .app-panel { margin: var(--gap) var(--gap) var(--gap) 0; min-height: calc(100dvh - 2 * var(--gap)); }
+  .dark .app-top { position: sticky; top: var(--gap); border-radius: 0 24px 0 0; }
+  .dark .app-side .nav-mark { border-radius: 14px; }
 }
 
 /* Light theme: flat and quiet. A white page, pale sage cards with no border or shadow; only the floating parts cast a soft shadow. */

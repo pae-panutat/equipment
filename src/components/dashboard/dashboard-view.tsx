@@ -106,7 +106,7 @@ function Content({ data, filters, fresh }: { data: DashboardSummary; filters: Fi
     <div className="rise-list grid gap-4 lg:grid-cols-12">
       <Card className="flex flex-col overflow-hidden p-0 sm:p-0 lg:col-span-5">
         {/* the headline numbers on a coloured band */}
-        <div className="relative overflow-hidden bg-[image:var(--grad)] px-5 py-5 text-primary-foreground sm:px-6">
+        <div className="hero-band relative overflow-hidden bg-[image:var(--grad)] px-5 py-5 text-primary-foreground sm:px-6">
           <span className="pointer-events-none absolute -right-8 -top-10 size-36 rounded-full bg-primary-foreground/10" aria-hidden="true" />
           <span className="pointer-events-none absolute -bottom-12 right-20 size-28 rounded-full bg-primary-foreground/10" aria-hidden="true" />
           <div className="relative grid grid-cols-2 gap-4">
