@@ -316,40 +316,8 @@ button[data-select][aria-expanded="true"] {
   border-color: color-mix(in oklab, var(--border) 55%, var(--foreground) 45%);
   box-shadow: 0 0 0 4px color-mix(in oklab, var(--foreground) 8%, transparent), 0 4px 14px -6px rgb(0 0 0 / 0.12);
 }
-/* Every card has a thin indigo gradient line on its top-left corner that fades out along the top and the left edge. It stays still;
-   when the mouse rests on a card the glow widens and slides a little along the edges, and eases back when the mouse leaves. */
-@property --edge-s { syntax: "<percentage>"; inherits: false; initial-value: 50%; }
-@property --edge-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --edge-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .card-edge {
   position: relative;
-}
-.card-edge::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1.5px;
-  /* from the top-left corner it runs along the top edge and down the left edge to about the middle of each, then fades out */
-  background: radial-gradient(ellipse var(--edge-s) var(--edge-s) at var(--edge-x) var(--edge-y), var(--primary) 0%, var(--gold) 24%, color-mix(in oklab, var(--primary) 60%, transparent) 55%, transparent 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-  transition: --edge-s 0.9s cubic-bezier(0.22, 1, 0.36, 1), --edge-x 0.9s cubic-bezier(0.22, 1, 0.36, 1), --edge-y 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.card-edge:hover::before {
-  --edge-s: 64%;
-  --edge-x: 40px;
-  --edge-y: 28px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .card-edge::before { transition: none; }
-}
-@media print {
-  .card-edge::before {
-    display: none;
-  }
 }
 
 /* The search box on the register: tall and prominent, with a soft glow while typing. */
@@ -372,10 +340,19 @@ button[data-select][aria-expanded="true"] {
 @property --edge-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes edgerun { to { --edge-a: 360deg; } }
 .filter-card::before {
-  background: conic-gradient(from var(--edge-a), transparent 60%, var(--primary) 80%, transparent 100%);
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
   padding: 2px;
+  background: conic-gradient(from var(--edge-a), transparent 60%, var(--primary) 80%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
   animation: edgerun 2.5s linear infinite;
 }
+@media print { .filter-card::before { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .filter-card::before { animation-duration: 2.5s !important; animation-iteration-count: infinite !important; }
 }
@@ -417,14 +394,9 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .login-card { box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent), 0 30px 80px -24px color-mix(in oklab, var(--primary) 60%, transparent); }
 @media (prefers-reduced-motion: reduce) { .login-blob { animation: none; } }
 
-/* The page behind the cards: two soft gradient glows, plus a very faint isometric cube lattice that only shows in two corners. */
+/* The page behind the cards, with a very faint isometric cube lattice that only shows in two corners. */
 body {
   background-color: var(--background);
-  background-image:
-    radial-gradient(900px 600px at 10% 0%, color-mix(in oklab, var(--primary) 5%, transparent), transparent 70%),
-    radial-gradient(800px 600px at 100% 100%, color-mix(in oklab, var(--gold) 34%, transparent), transparent 70%);
-  background-repeat: no-repeat;
-  background-attachment: fixed;
 }
 /* The cube lattice in the top-right and bottom-left corners. It lies on top of the panels (so it shows on every surface) but is
    faint, never takes clicks, stays under pop-ups and the bottom menu, and is left out of printouts. */
@@ -449,9 +421,7 @@ body:has(.login-bg)::after { content: none; }
 @media print { body::before, body::after { display: none; } }
 /* Anything filled with the main colour (buttons, badges, tags) gets the gradient. */
 .bg-primary { background-image: var(--grad); }
-/* A thin accent line under the top bar. */
 .brand-line { position: relative; }
-.brand-line::after { content: ""; position: absolute; inset: auto 0 -1px 0; height: 2px; background: linear-gradient(90deg, var(--primary), var(--gold) 55%, transparent); }
 /* The logo tile. */
 .brand-mark { background: linear-gradient(135deg, #2e8b56, #1b5e3b); color: #fff; }
 .dark .brand-mark { background: linear-gradient(160deg, #c2ead5, #7fc3a0 60%, #66a886); color: #06210f; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65); }
@@ -474,7 +444,6 @@ body:has(.login-bg)::after { content: none; }
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.17), inset 0 -1px 0 rgb(0 0 0 / 0.45), 0 22px 44px -24px rgb(0 0 0 / 0.85);
   backdrop-filter: blur(26px) saturate(1.15);
 }
-.dark .card-edge:not(.filter-card)::before { display: none; }
 .dark .hero-band { --primary-foreground: #eef7f2; background-image: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.09) 45%, transparent 62%), linear-gradient(135deg, #2c5a46 0%, #1a382b 58%, #12261e 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(0 0 0 / 0.35); }
 /* category tiles keep their colours but dimmed, with the same lit top edge */
 .dark .tree-tile { filter: saturate(0.62) brightness(0.86); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35); }
@@ -489,7 +458,6 @@ body:has(.login-bg)::after { content: none; }
 .dark nav.bg-card\/95 { background-color: rgb(14 28 19 / 0.72); border-color: rgb(180 255 210 / 0.12); backdrop-filter: blur(24px) saturate(1.3); }
 .dark :is(input, select, textarea).bg-card { background-color: rgb(0 0 0 / 0.28); border-color: rgb(180 255 210 / 0.12); }
 .dark .bg-muted { background-color: rgb(180 255 210 / 0.07); }
-.dark .brand-line::after { display: none; }
 .dark header.brand-line { background-color: rgb(7 13 10 / 0.52); border-color: transparent; backdrop-filter: blur(20px); }
 /* mint surfaces look polished: a bright rim on top, a soft shade below */
 .dark :is(a, button).bg-primary:not(:disabled) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -1px 0 rgb(0 40 20 / 0.3), 0 8px 20px -12px rgb(147 211 176 / 0.5); }
@@ -522,10 +490,8 @@ body:has(.login-bg)::after { content: none; }
 }
 
 /* Light theme: flat and quiet. A white page, pale sage cards with no border or shadow; only the floating parts cast a soft shadow. */
-html:not(.dark) body { background-image: none; }
 /* screen only: a printout stays plain white even with "background graphics" on */
 @media screen { html:not(.dark) section.card-edge { background-color: #f5f7f4; border-color: transparent; box-shadow: none; } }
-html:not(.dark) .card-edge:not(.filter-card)::before { display: none; }
 html:not(.dark) .filter-card::before { background: conic-gradient(from var(--edge-a), transparent 60%, #2e8b56 80%, transparent 100%); }
 html:not(.dark) [role="dialog"],
 html:not(.dark) .bg-popover,
@@ -539,9 +505,6 @@ html:not(.dark) :is(input, select, textarea).bg-card { box-shadow: 0 1px 2px rgb
 /* main buttons are green capsules with a green shadow */
 html:not(.dark) :is(a, button).bg-primary:not(:disabled) { box-shadow: 0 10px 20px -10px rgb(27 94 59 / 0.65); }
 html:not(.dark) :is(a, button).bg-primary.inline-flex, html:not(.dark) :is(a, button).bg-primary.px-3\.5 { border-radius: 9999px; }
-html:not(.dark) .brand-mark { background: linear-gradient(135deg, #2e8b56, #1b5e3b); }
-html:not(.dark) .brand-line::after { display: none; }
-html:not(.dark) .login-submit { background-image: linear-gradient(90deg, #1b5e3b 0%, #2e8b56 25%, #49b277 50%, #2e8b56 75%, #1b5e3b 100%); }
 html:not(.dark) .login-blob-3 { background-color: #2e8b56; }
 html:not(.dark) header.brand-line { background-color: rgb(255 255 255 / 0.92); border-color: transparent; }
 html:not(.dark) nav.bottom-nav { background-color: rgb(255 255 255 / 0.9); box-shadow: 0 18px 40px -12px rgb(15 60 38 / 0.35), 0 4px 10px rgb(15 60 38 / 0.1); backdrop-filter: blur(20px) saturate(1.4); }

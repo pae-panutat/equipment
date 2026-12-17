@@ -93,7 +93,7 @@ export function QrCell({ asset }: { asset: Asset }) {
         className="grid size-9 place-items-center rounded-lg"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={qrSvgUrl(asset.id)} alt="" width={40} height={40} className="size-10 rounded bg-white" />
+        <img src={qrSvgUrl(asset.id)} alt="" width={40} height={40} loading="lazy" className="size-10 rounded bg-white" />
       </button>
 
       {pos &&
