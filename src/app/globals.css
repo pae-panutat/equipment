@@ -518,7 +518,7 @@ body:has(.login-bg)::after { content: none; }
   .dark .app-side { margin: var(--gap) 0 var(--gap) var(--gap); top: var(--gap); height: calc(100dvh - 2 * var(--gap)); border-radius: 24px 0 0 24px; background: rgb(3 9 5 / 0.46); border-color: rgb(190 255 214 / 0.10); box-shadow: none; overflow: hidden auto; scrollbar-width: none; }
   .dark .app-panel { margin: var(--gap) var(--gap) var(--gap) 0; min-height: calc(100dvh - 2 * var(--gap)); }
   .dark .app-top { position: sticky; top: var(--gap); border-radius: 0 24px 0 0; }
-  .dark .app-side .nav-mark { border-radius: 14px; }
+  .dark .app-side .nav-link:not([aria-current]):hover { background: rgb(180 255 210 / 0.07); }
 }
 
 /* Light theme: flat and quiet. A white page, pale sage cards with no border or shadow; only the floating parts cast a soft shadow. */
