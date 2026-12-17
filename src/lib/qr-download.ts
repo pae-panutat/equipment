@@ -1,4 +1,5 @@
 import { API_PREFIX } from "@shared/index";
+import { QR_BRAND_URL, QR_CARD_COLOR, QR_LEAF_URL } from "@/lib/qr-brand";
 
 export const qrSvgUrl = (assetId: number) => `${API_PREFIX}/assets/${assetId}/qr.svg`;
 
@@ -16,27 +17,42 @@ function saveBlob(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-/** Save a PNG label: the QR with the asset code and name underneath. Drawn on a canvas, so it works in every browser. */
-export async function downloadQrPng(asset: { id: number; code: string; name: string }): Promise<void> {
+async function load(src: string) {
   const img = new Image();
-  img.src = qrSvgUrl(asset.id);
+  img.src = src;
   await img.decode();
-  const size = 720;
+  return img;
+}
+
+/** Save the label card as a PNG: brand, QR on a white panel, asset code and name. Drawn on a canvas, so it works in every browser. */
+export async function downloadQrPng(asset: { id: number; code: string; name: string }): Promise<void> {
+  const [qr, brand, leaf] = await Promise.all([load(qrSvgUrl(asset.id)), load(QR_BRAND_URL), load(QR_LEAF_URL)]);
   const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size + 120;
+  canvas.width = 780;
+  canvas.height = 1120;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("เบราว์เซอร์นี้สร้างรูปภาพไม่ได้");
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = QR_CARD_COLOR;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(img, 0, 0, size, size);
-  ctx.fillStyle = "#000000";
-  ctx.textAlign = "center";
+  ctx.globalAlpha = 0.16;
+  ctx.drawImage(leaf, 380, -130, 540, 540);
+  ctx.globalAlpha = 1;
+  ctx.drawImage(brand, 72, 34, 310, 153);
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(56, 200, 668, 668, 56);
+  ctx.fill();
+  ctx.drawImage(qr, 80, 224, 620, 620);
   const family = getComputedStyle(document.body).fontFamily;
-  ctx.font = `700 46px ${family}`;
-  ctx.fillText(asset.code, size / 2, size + 50, size - 40);
-  ctx.font = `400 28px ${family}`;
-  ctx.fillText(asset.name, size / 2, size + 95, size - 40);
+  ctx.textAlign = "left";
+  ctx.font = `700 58px ${family}`;
+  ctx.fillText(asset.code, 56, 954, 668);
+  ctx.fillStyle = "#cfe3d6";
+  ctx.font = `400 32px ${family}`;
+  ctx.fillText(asset.name, 56, 1008, 668);
+  ctx.fillStyle = "#a9c9b5";
+  ctx.font = `400 26px ${family}`;
+  ctx.fillText("สแกนเพื่อดูข้อมูลอุปกรณ์", 56, 1062, 668);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("สร้างไฟล์รูปภาพไม่สำเร็จ");
   saveBlob(blob, `${safeFileName(asset.code)}.png`);

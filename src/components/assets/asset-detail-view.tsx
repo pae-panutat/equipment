@@ -28,7 +28,9 @@ import { formatDate } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
 import { useFresh } from "@/lib/use-fresh";
 import { NewBadge } from "@/components/ui/new-badge";
-import { API_PREFIX, DUE_SOON_DAYS } from "@shared/index";
+import { DUE_SOON_DAYS } from "@shared/index";
+import { QrCard } from "@/components/assets/qr-card";
+import { downloadQrPng } from "@/lib/qr-download";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { TONE } from "@/lib/due-tone";
 
@@ -81,33 +83,6 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
       <dd className="min-w-0 break-words">{value || <span className="text-muted-foreground">—</span>}</dd>
     </div>
   );
-}
-
-// Saves the QR code as a PNG named after the asset code (the server sends it as SVG, so draw it on a white canvas first).
-async function saveQr(id: number, code: string) {
-  try {
-    const svg = await (await fetch(`${API_PREFIX}/assets/${id}/qr.svg`, { credentials: "same-origin" })).blob();
-    const url = URL.createObjectURL(svg);
-    const img = new Image();
-    await new Promise((ok, fail) => ((img.onload = ok), (img.onerror = fail), (img.src = url)));
-    const size = 1024, pad = 64;
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = size + pad * 2;
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, pad, pad, size, size);
-    URL.revokeObjectURL(url);
-    const png = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png"));
-    if (!png) return;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(png);
-    a.download = `QR-${code}.png`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  } catch {
-    /* nothing to save */
-  }
 }
 
 export function AssetDetailView({ id }: { id: string }) {
@@ -202,15 +177,11 @@ export function AssetDetailView({ id }: { id: string }) {
           </dl>
         </Card>
 
-        <Card className="relative hidden h-fit text-center sm:block print:block print:border-0 print:p-0 print:shadow-none">
-          <IconButton className="absolute right-3 top-3" label="บันทึก QR Code เป็นรูปภาพ (PNG)" icon={Download} onClick={() => void saveQr(a.id, a.code)} />
-          <CardTitle className="print:hidden">QR Code อุปกรณ์</CardTitle>
-          {/* always black on white (set by the server) so it scans in both themes and on paper */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${API_PREFIX}/assets/${a.id}/qr.svg`} alt={`QR Code ของ ${a.code}`} width={240} height={240} className="mx-auto mt-3 rounded-xl bg-white" />
-          <p className="mt-2 text-lg font-bold">{a.code}</p>
-          <p className="text-sm text-muted-foreground print:text-black">{a.name}</p>
-        </Card>
+        {/* the label itself: the same card that is saved as PNG and printed */}
+        <div className="relative hidden h-fit sm:block print:block">
+          <QrCard assetId={a.id} code={a.code} name={a.name} />
+          <IconButton className="absolute right-3 top-3 bg-white/10 text-white print:hidden" label="บันทึกป้าย QR เป็นรูปภาพ (PNG)" icon={Download} onClick={() => void downloadQrPng(a).catch(() => {})} />
+        </div>
       </div>
 
       <Card className="print:hidden">

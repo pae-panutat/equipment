@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Download } from "lucide-react";
+import { QrCard } from "@/components/assets/qr-card";
 import { downloadQrPng, qrSvgUrl, safeFileName } from "@/lib/qr-download";
 
 const POPOVER_W = 264;
-const POPOVER_H = 372;
+const POPOVER_H = 464;
 const CLOSE_DELAY_MS = 200; // lets the mouse travel from the thumbnail to the popover without it closing
 
 type Asset = { id: number; code: string; name: string };
@@ -104,13 +105,9 @@ export function QrCell({ asset }: { asset: Asset }) {
             onMouseEnter={() => clearTimeout(timer.current)}
             onMouseLeave={closeSoon}
             style={{ top: pos.top, left: pos.left, width: POPOVER_W }}
-            className="fixed z-50 rounded-2xl border border-border bg-popover p-4 text-center text-popover-foreground shadow-xl print:hidden"
+            className="fixed z-50 rounded-2xl border border-border bg-popover p-3 text-center text-popover-foreground shadow-xl print:hidden"
           >
-            {/* black on white from the server, so it scans in both themes */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={qrSvgUrl(asset.id)} alt={`QR Code ของ ${asset.code}`} width={232} height={232} className="mx-auto size-[232px] rounded-lg bg-white" />
-            <p className="mt-2 font-bold">{asset.code}</p>
-            <p className="line-clamp-2 text-xs text-muted-foreground">{asset.name}</p>
+            <QrCard assetId={asset.id} code={asset.code} name={asset.name} />
             <div className="mt-3 flex justify-center gap-2">
               <button type="button" onClick={() => void savePng()} className={btn} title="บันทึกเป็นรูป PNG (มีรหัสและชื่ออุปกรณ์ใต้ QR)">
                 <Download className="size-4" aria-hidden="true" />

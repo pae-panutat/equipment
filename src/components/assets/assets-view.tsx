@@ -2,14 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { Download, FileUp, Plus, Wrench } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Download, FileUp, Plus } from "lucide-react";
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { canEditAssets, type AssetListItem, type Paged } from "@shared/index";
 import { EMPTY_FILTERS, FilterBar, type Filters } from "@/components/filter-bar";
 import { AssetCreateDialog } from "@/components/assets/asset-create-dialog";
 import { AssetCodeLink } from "@/components/assets/asset-hover-card";
-import { AssetEditDialog } from "@/components/assets/asset-edit-dialog";
 import { QrCell } from "@/components/assets/qr-cell";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, EmptyState, ErrorState, Skeleton, SkeletonCard } from "@/components/ui/card";
@@ -69,25 +68,11 @@ function SelectionPanel({ picked, onCancel }: { picked: Map<number, string>; onC
   );
 }
 
-/** The wrench behind an asset code: opens the asset's page (where work is recorded). */
-function OpenAsset({ id, code }: { id: number; code: string }) {
-  return (
-    <Link
-      href={`/assets/${id}`}
-      aria-label={`เปิดหน้าอุปกรณ์ ${code}`}
-      title="เปิดหน้าอุปกรณ์"
-      className="grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
-    >
-      <Wrench className="size-4" aria-hidden="true" />
-    </Link>
-  );
-}
-
 export function AssetsView() {
   const sp = useSearchParams();
+  const router = useRouter();
   const { user } = useAuth();
   const canEdit = user ? canEditAssets(user.role) : false; // the server enforces this too
-  const [editingId, setEditingId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false); // the "add asset" dialog
   const [savedNote, setSavedNote] = useState<string | null>(null);
   const [filters, setFilters] = useState<Filters>({
@@ -126,6 +111,16 @@ export function AssetsView() {
     { live: true },
   );
   const fresh = useFresh(useMemo(() => data?.items.map((a) => a.id), [data]), liveTick); // rows that arrived while this list was open
+
+  // A click anywhere on a row opens the asset. Not on its own controls, the tick and QR areas, or the QR popup (portalled,
+  // but React still passes its clicks up to the row), and not when the click was the end of selecting text.
+  const openRow = (e: React.MouseEvent<HTMLElement>, id: number) => {
+    const target = e.target as HTMLElement;
+    if (!e.currentTarget.contains(target) || target.closest("a, button, input, label, select, textarea, [data-no-open]")) return;
+    if (window.getSelection()?.toString()) return;
+    if (e.ctrlKey || e.metaKey) window.open(`/assets/${id}`, "_blank", "noopener");
+    else router.push(`/assets/${id}`);
+  };
 
   const toggleSort = (key: SortKey) => {
     if (sort === key) setDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -267,13 +262,12 @@ export function AssetsView() {
           <ul className={cn("grid gap-3 p-3 xl:hidden", loading && "opacity-60")} aria-busy={loading}>
             {loading && !data && Array.from({ length: 4 }, (_, i) => <li key={i}><SkeletonCard lines={3} className="rounded-2xl p-4" /></li>)}
             {data?.items.map((a) => (
-              <li key={a.id} className={cn("grow rounded-2xl border border-border bg-card p-4", fresh.has(a.id) && "fresh")}>
+              <li key={a.id} onClick={(e) => openRow(e, a.id)} className={cn("grow cursor-pointer rounded-2xl border border-border bg-card p-4", fresh.has(a.id) && "fresh")}>
                 <div className="flex items-start justify-between gap-3">
                   <input type="checkbox" className={`${tick} mt-0.5`} checked={picked.has(a.id)} onChange={() => toggle(a.id, a.code)} aria-label={`เลือก ${a.code} เพื่อพิมพ์ป้าย QR`} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-x-1">
                       <AssetCodeLink id={a.id} code={a.code} className="min-w-0 break-all font-bold text-primary underline-offset-2 hover:underline" />
-                      {canEdit && <OpenAsset id={a.id} code={a.code} />}
                       {fresh.has(a.id) && <NewBadge />}
                     </div>
                     <div className="mt-0.5 break-words text-[15px] font-bold leading-snug">{a.name}</div>
@@ -300,7 +294,7 @@ export function AssetsView() {
                       <dd className="tabular">{a.nextDue ? formatDate(a.nextDue) : <span className="text-muted-foreground">ยังไม่ได้กำหนดแผน</span>}</dd>
                     </div>
                   </dl>
-                  <div className="flex shrink-0 items-center">
+                  <div data-no-open className="flex shrink-0 items-center">
                     <QrCell asset={a} />
                   </div>
                 </div>
@@ -336,29 +330,18 @@ export function AssetsView() {
                 {data?.items.map((a) => (
                   <tr
                     key={a.id}
-                    className={cn("grow-row border-b border-border last:border-0", loading && "opacity-60", canEdit && "cursor-pointer hover:bg-muted/40", fresh.has(a.id) && "fresh")}
-                    title={canEdit ? "ดับเบิลคลิกเพื่อแก้ไข" : undefined}
-                    tabIndex={canEdit ? 0 : undefined}
-                    onMouseDown={(e) => {
-                      if (canEdit && e.detail > 1) e.preventDefault(); // a double click should not select a word
-                    }}
-                    onDoubleClick={(e) => {
-                      if (canEdit && !(e.target as HTMLElement).closest("a, button, input, select, textarea")) setEditingId(a.id);
-                    }}
-                    onKeyDown={(e) => {
-                      if (canEdit && e.key === "Enter" && e.target === e.currentTarget) setEditingId(a.id);
-                    }}
+                    className={cn("grow-row cursor-pointer border-b border-border last:border-0 hover:bg-muted/40", loading && "opacity-60", fresh.has(a.id) && "fresh")}
+                    onClick={(e) => openRow(e, a.id)}
                   >
-                    <td className="w-10 py-1.5 pl-4 pr-0">
+                    <td data-no-open className="w-10 py-1.5 pl-4 pr-0">
                       <input type="checkbox" className={tick} checked={picked.has(a.id)} onChange={() => toggle(a.id, a.code)} aria-label={`เลือก ${a.code} เพื่อพิมพ์ป้าย QR`} />
                     </td>
-                    <td className="px-4 py-1.5">
+                    <td data-no-open className="px-4 py-1.5">
                       <QrCell asset={a} />
                     </td>
                     <td className="whitespace-nowrap px-4 py-1.5 font-bold">
                       <div className="flex items-center gap-1">
                         <AssetCodeLink id={a.id} code={a.code} className="text-primary underline-offset-2 hover:underline" />
-                        {canEdit && <OpenAsset id={a.id} code={a.code} />}
                         {fresh.has(a.id) && <NewBadge />}
                       </div>
                     </td>
@@ -423,20 +406,6 @@ export function AssetsView() {
           }}
         />
       )}
-      {editingId !== null && (
-        <AssetEditDialog
-          assetId={editingId}
-          onClose={(code) => {
-            setEditingId(null);
-            reload(); // also after a conflict, so the table shows the latest data
-            if (code) {
-              setSavedNote(`บันทึกการแก้ไข ${code} เรียบร้อยแล้ว`);
-              setTimeout(() => setSavedNote(null), 5000);
-            }
-          }}
-        />
-      )}
-
       <SelectionPanel picked={picked} onCancel={() => setPicked(new Map())} />
     </div>
   );
