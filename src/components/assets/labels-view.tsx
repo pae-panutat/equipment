@@ -13,8 +13,8 @@ type Label = { id: number; code: string; name: string; unit: string };
 
 // Upright labels on A4, the same design as the QR card: 20 small ones (5 x 4) or 9 large ones (3 x 3). All lengths are in mm.
 const SIZES = {
-  small: { cols: 5, rows: 4, w: 42, h: 74.25, qr: 36, pad: 3, brand: 10, code: 4.2, text: 2.8, hint: 2.3, name: "ขนาดเล็ก (20 ป้ายต่อแผ่น)" },
-  large: { cols: 3, rows: 3, w: 70, h: 99, qr: 49, pad: 4.5, brand: 14, code: 6, text: 4, hint: 3, name: "ขนาดใหญ่ (9 ป้ายต่อแผ่น)" },
+  small: { cols: 5, rows: 4, w: 42, h: 74.25, qr: 36, brand: 10, code: 4.2, text: 2.8, hint: 2.3, name: "ขนาดเล็ก (20 ป้ายต่อแผ่น)" },
+  large: { cols: 3, rows: 3, w: 70, h: 99, qr: 49, brand: 14, code: 6, text: 4, hint: 3, name: "ขนาดใหญ่ (9 ป้ายต่อแผ่น)" },
 } as const;
 
 /** Print the QR labels of the chosen assets on A4 sheets, each label an upright green card with a thin cut line. */
@@ -86,16 +86,16 @@ export function LabelsView() {
             style={{ width: "210mm", height: "297mm", display: "grid", gridTemplateColumns: `repeat(${s.cols}, ${s.w}mm)`, gridAutoRows: `${s.h}mm`, alignContent: "start", breakAfter: "page", pageBreakAfter: "always", overflow: "hidden" }}
           >
             {sheet.map((l) => (
-              <div key={l.id} style={{ position: "relative", overflow: "hidden", boxSizing: "border-box", width: `${s.w}mm`, height: `${s.h}mm`, padding: `${s.pad}mm`, background: QR_CARD_COLOR, color: "#ffffff", printColorAdjust: "exact", WebkitPrintColorAdjust: "exact", outline: "0.2mm dashed #ffffff", outlineOffset: "-0.1mm" }}>
+              <div key={l.id} style={{ position: "relative", overflow: "hidden", boxSizing: "border-box", width: `${s.w}mm`, height: `${s.h}mm`, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-start", padding: `0 ${(s.w - s.qr) / 2}mm`, background: QR_CARD_COLOR, color: "#ffffff", printColorAdjust: "exact", WebkitPrintColorAdjust: "exact", outline: "0.2mm dashed #ffffff", outlineOffset: "-0.1mm" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={QR_LEAF_URL} alt="" style={{ position: "absolute", right: `${-s.w * 0.13}mm`, top: `${-s.w * 0.15}mm`, width: `${s.w * 0.55}mm`, opacity: 0.15 }} />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={QR_BRAND_URL} alt="CMU" style={{ position: "relative", display: "block", height: `${s.brand}mm` }} />
-                <div style={{ position: "relative", boxSizing: "border-box", width: `${s.qr}mm`, height: `${s.qr}mm`, margin: "1.5mm auto 0", padding: "1mm", background: "#ffffff", borderRadius: "3mm" }}>
+                <div style={{ position: "relative", boxSizing: "border-box", width: `${s.qr}mm`, height: `${s.qr}mm`, flexShrink: 0, marginTop: "2mm", padding: "1mm", background: "#ffffff", borderRadius: "3mm" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`${API_PREFIX}/assets/${l.id}/qr.svg`} alt={`QR Code ของ ${l.code}`} style={{ display: "block", width: "100%", height: "100%" }} />
                 </div>
-                <div style={{ position: "relative", marginTop: "2mm", overflowWrap: "anywhere" }}>
+                <div style={{ position: "relative", width: "100%", marginTop: "2.5mm", overflowWrap: "anywhere" }}>
                   <div style={{ fontWeight: 700, fontSize: `${s.code}mm`, lineHeight: 1.2 }}>{l.code}</div>
                   <div className="line-clamp-2" style={{ fontSize: `${s.text}mm`, lineHeight: 1.3, color: "#cfe3d6" }}>{l.name}</div>
                   <div style={{ fontSize: `${s.hint}mm`, lineHeight: 1.3, marginTop: "0.8mm", color: "#a9c9b5" }}>สแกนเพื่อดูข้อมูลอุปกรณ์</div>

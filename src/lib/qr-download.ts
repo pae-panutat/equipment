@@ -28,12 +28,15 @@ async function load(src: string) {
 export async function downloadQrPng(asset: { id: number; code: string; name: string }): Promise<void> {
   const [qr, brand, leaf] = await Promise.all([load(qrSvgUrl(asset.id)), load(QR_BRAND_URL), load(QR_LEAF_URL)]);
   const canvas = document.createElement("canvas");
-  canvas.width = 780;
-  canvas.height = 1120;
+  const scale = 3; // the card is laid out at 780 x 1120 and saved three times as large, sharp enough to enlarge or print
+  canvas.width = 780 * scale;
+  canvas.height = 1120 * scale;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("เบราว์เซอร์นี้สร้างรูปภาพไม่ได้");
+  ctx.scale(scale, scale);
+  ctx.imageSmoothingQuality = "high";
   ctx.fillStyle = QR_CARD_COLOR;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, 780, 1120);
   ctx.globalAlpha = 0.16;
   ctx.drawImage(leaf, 380, -130, 540, 540);
   ctx.globalAlpha = 1;
