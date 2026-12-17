@@ -354,6 +354,7 @@ dataRouter.get("/assets/:id/qr.svg", async (req, res) => {
   if (!(await authorizedAsset(res, req.user!, sql`a.id = ${id.data}`))) return;
   const [row] = await rows<{ qr_token: string | null }>(sql`SELECT qr_token FROM assets WHERE id = ${id.data}`);
   if (!row?.qr_token) return void res.status(409).json({ error: { code: "no_qr", message: "อุปกรณ์นี้ยังไม่มี QR Code (รีสตาร์ทระบบเพื่อสร้าง)" } });
+  res.setHeader("Cache-Control", "private, no-cache"); // kept by the browser, but it asks first: the checks above run every time (304 when unchanged)
   res.type("image/svg+xml").send(await qrSvg(scanUrl(req, row.qr_token)));
 });
 

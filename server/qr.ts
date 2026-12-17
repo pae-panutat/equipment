@@ -41,12 +41,13 @@ export function qrSvg(url: string): Promise<string> {
   const plate0 = (n - pw) / 2;
   const underPlate = (r: number, c: number) => r >= plate0 - 0.5 && r < plate0 + pw + 0.5 && c >= plate0 - 0.5 && c < plate0 + pw + 0.5;
 
+  // Each module is a 0.36 square drawn with a 0.52 round-joined stroke: a 0.88 rounded square (corner radius 0.26)
+  // in about 20 characters instead of 150, which keeps the file small enough to load quickly over the internet.
   let d = "";
   for (let r = 0; r < n; r++)
     for (let c = 0; c < n; c++) {
       if (!bit(r, c) || inEye(r, c) || underPlate(r, c)) continue;
-      const x = c + margin + 0.06, y = r + margin + 0.06, w = 0.88, k = 0.26, s = w - 2 * k;
-      d += `M${x + k} ${y}h${s}a${k} ${k} 0 0 1 ${k} ${k}v${s}a${k} ${k} 0 0 1 ${-k} ${k}h${-s}a${k} ${k} 0 0 1 ${-k} ${-k}v${-s}a${k} ${k} 0 0 1 ${k} ${-k}z`;
+      d += `M${c + margin}.32 ${r + margin}.32h.36v.36h-.36z`;
     }
 
   const eye = (r0: number, c0: number) => {
@@ -61,7 +62,7 @@ export function qrSvg(url: string): Promise<string> {
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 ${total} ${total}">` +
     `<rect width="${total}" height="${total}" fill="#ffffff"/>` +
-    `<g fill="${QR_COLOR}"><path d="${d}"/>${eye(0, 0)}${eye(0, n - 7)}${eye(n - 7, 0)}</g>` +
+    `<g fill="${QR_COLOR}"><path stroke="${QR_COLOR}" stroke-width=".52" stroke-linejoin="round" d="${d}"/>${eye(0, 0)}${eye(0, n - 7)}${eye(n - 7, 0)}</g>` +
     `<rect x="${px}" y="${px}" width="${pw}" height="${pw}" rx="${pw * 0.2}" fill="#ffffff" stroke="#e6e2f7" stroke-width="0.08"/>` +
     `<image x="${px + (pw - logoW) / 2}" y="${px + (pw - logoH) / 2}" width="${logoW}" height="${logoH}" xlink:href="${href}"/>` +
     `</svg>`;
