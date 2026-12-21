@@ -125,7 +125,7 @@ export function LoginForm() {
         <span className="login-mark grid size-28 place-items-center rounded-[32px]" aria-hidden="true">
           <Monitor className="size-14" strokeWidth={1.6} />
         </span>
-        <h2 className="mt-8 text-[64px] font-bold leading-none tracking-[-0.03em] xl:text-[72px]">CMU Asset</h2>
+        <h2 className="mt-8 text-5xl font-bold leading-none tracking-[-0.03em] xl:text-[56px]">Green-CMU Asset</h2>
         <p className="mt-3 text-2xl text-[#8be3b3]">Asset &amp; Maintenance</p>
         <span className="mt-8 h-px w-16 bg-white/30" aria-hidden="true" />
         <p className="mt-8 text-xl text-white/80">ทะเบียนครุภัณฑ์และงานซ่อมบำรุง</p>
@@ -154,7 +154,7 @@ export function LoginForm() {
               <Monitor className="size-6" />
             </span>
             <span className="leading-tight">
-              <span className="block text-lg font-bold">CMU Asset</span>
+              <span className="block text-lg font-bold">Green-CMU Asset</span>
               <span className="block text-sm text-muted-foreground">Asset &amp; Maintenance</span>
             </span>
           </div>
