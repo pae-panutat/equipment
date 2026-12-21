@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Activity, Boxes, ClipboardCheck, IdCard, Monitor, ScanQrCode } from "lucide-react";
+import { Boxes, ClipboardCheck, Eye, EyeOff, IdCard, LockKeyhole, Monitor, ScanQrCode, UserRound } from "lucide-react";
 import { safeNextPath, type AuthConfig } from "@shared/index";
-import { Card } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { apiSend } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -54,7 +53,8 @@ async function squeezeButton(btn: HTMLButtonElement | null, label: HTMLSpanEleme
   await fade.finished.catch(() => undefined);
 }
 
-const input = "min-h-10 w-full rounded-xl border border-border bg-card px-3 text-[15px] text-foreground";
+const input =
+  "h-14 w-full rounded-2xl border border-border bg-background/60 pl-12 pr-4 text-base text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/60 focus:border-primary focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_22%,transparent)]";
 
 export function LoginForm() {
   const sp = useSearchParams();
@@ -89,6 +89,7 @@ export function LoginForm() {
       document.documentElement.style.overflow = "";
     };
   }, []);
+  const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
   const submitBtn = useRef<HTMLButtonElement>(null);
   const submitLabel = useRef<HTMLSpanElement>(null);
@@ -109,59 +110,60 @@ export function LoginForm() {
   }
 
   return (
-    <div className="relative isolate grid min-h-dvh place-items-center overflow-hidden px-4 py-6 lg:h-dvh lg:py-3">
-      <div className="login-bg" aria-hidden="true">
-        <span className="login-blob left-[-10%] top-[-15%] size-[520px] bg-primary" />
-        <span className="login-blob right-[-8%] top-[20%] size-[460px] bg-gold [animation-delay:-6s]" />
-        <span className="login-blob login-blob-3 bottom-[-20%] left-[25%] size-[480px] bg-primary [animation-delay:-12s]" />
-      </div>
-      <div className="absolute right-4 top-4 z-10">
-        <ThemeToggle />
-      </div>
-      <div className="grid w-full max-w-[1040px] items-center gap-6 lg:grid-cols-[1.1fr_420px] lg:gap-16">
-        <div className="hidden lg:block">
-          <span className="inline-grid size-16 place-items-center rounded-2xl brand-mark shadow-[0_12px_40px_-8px_var(--primary)]" aria-hidden="true">
-            <Monitor className="size-9" />
-          </span>
-          <h2 className="login-title mt-6 text-5xl font-bold leading-[1.15] tracking-[-0.02em]">
-            ทะเบียนครุภัณฑ์
-            <br />
-            และงานซ่อมบำรุง
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground">CMU Asset &amp; Maintenance</p>
-          <ul className="mt-6 grid max-w-sm gap-1.5">
-            {[
-              { Icon: Boxes, text: "ทะเบียนอุปกรณ์ทุกส่วนงาน ค้นหาได้ทันที" },
-              { Icon: ScanQrCode, text: "สแกน QR Code เปิดข้อมูลอุปกรณ์ได้ที่หน้างาน" },
-              { Icon: ClipboardCheck, text: "แผนบำรุงรักษาและใบงาน แจ้งเตือนก่อนครบกำหนด" },
-              { Icon: Activity, text: "ภาพรวมและรายการใหม่อัปเดตสด" },
-            ].map(({ Icon, text }) => (
-              <li key={text} className="flex items-center gap-2.5 rounded-xl border border-border bg-card/50 px-3 py-1.5 backdrop-blur-md">
-                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
-                  <Icon className="size-4" aria-hidden="true" />
-                </span>
-                <span className="text-sm">{text}</span>
-              </li>
-            ))}
-          </ul>
+    <div className="relative isolate grid min-h-dvh overflow-hidden lg:h-dvh lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
+      <div className="login-bg" aria-hidden="true" />
+
+      {/* brand side: one calm statement, the name large in the middle of soft rings */}
+      <aside className="login-panel relative hidden flex-col items-center justify-center overflow-hidden p-12 text-center text-white lg:flex">
+        <div className="login-rings" aria-hidden="true">
+          <span style={{ width: 380, height: 380 }} />
+          <span style={{ width: 620, height: 620 }} />
+          <span style={{ width: 860, height: 860 }} />
+          <span style={{ width: 1100, height: 1100 }} />
         </div>
 
-        <div className="w-full max-w-[420px] justify-self-center">
-        <div className="mb-3 flex items-center justify-center gap-2.5 lg:hidden">
-          <span className="grid size-11 place-items-center rounded-xl brand-mark" aria-hidden="true">
-            <Monitor className="size-6" />
-          </span>
-          <span className="leading-tight">
-            <span className="block text-base font-bold">CMU Asset</span>
-            <span className="block text-xs text-muted-foreground">Maintenance</span>
-          </span>
-        </div>
+        <span className="login-mark grid size-28 place-items-center rounded-[32px]" aria-hidden="true">
+          <Monitor className="size-14" strokeWidth={1.6} />
+        </span>
+        <h2 className="mt-8 text-[64px] font-bold leading-none tracking-[-0.03em] xl:text-[72px]">CMU Asset</h2>
+        <p className="mt-3 text-2xl text-[#8be3b3]">Asset &amp; Maintenance</p>
+        <span className="mt-8 h-px w-16 bg-white/30" aria-hidden="true" />
+        <p className="mt-8 text-xl text-white/80">ทะเบียนครุภัณฑ์และงานซ่อมบำรุง</p>
 
-        <Card className="login-card bg-card/75 backdrop-blur-xl">
-          <h1 className="text-xl font-bold">เข้าสู่ระบบ</h1>
+        <ul style={{ position: "absolute" }} className="inset-x-0 bottom-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 px-8 text-sm text-white/60">
+          {[
+            { Icon: Boxes, text: "ทะเบียนอุปกรณ์" },
+            { Icon: ScanQrCode, text: "สแกน QR Code" },
+            { Icon: ClipboardCheck, text: "ใบงานซ่อม" },
+          ].map(({ Icon, text }) => (
+            <li key={text} className="flex items-center gap-2">
+              <Icon className="size-4 text-[#8be3b3]" aria-hidden="true" /> {text}
+            </li>
+          ))}
+        </ul>
+      </aside>
+
+      {/* form side: flat and calm, the form is the only thing on it */}
+      <main className="relative grid place-items-center px-5 py-10 sm:px-10">
+        <div className="absolute right-4 top-4 z-10 sm:right-6 sm:top-6">
+          <ThemeToggle />
+        </div>
+        <div className="w-full max-w-[460px]">
+          <div className="mb-8 flex items-center gap-3 lg:hidden">
+            <span className="grid size-12 place-items-center rounded-xl brand-mark" aria-hidden="true">
+              <Monitor className="size-6" />
+            </span>
+            <span className="leading-tight">
+              <span className="block text-lg font-bold">CMU Asset</span>
+              <span className="block text-sm text-muted-foreground">Asset &amp; Maintenance</span>
+            </span>
+          </div>
+
+          <h1 className="sr-only">เข้าสู่ระบบ</h1>
+          <p className="text-lg text-muted-foreground">เข้าสู่ระบบเพื่อจัดการครุภัณฑ์และงานซ่อมบำรุง</p>
 
           {error && (
-            <p role="alert" className="mt-3 rounded-xl bg-bad-soft px-3 py-2 text-sm text-bad">
+            <p role="alert" className="mt-6 rounded-2xl border border-bad/25 bg-bad-soft px-4 py-3 text-sm text-bad">
               {error}
             </p>
           )}
@@ -175,42 +177,55 @@ export function LoginForm() {
                 setError(ERRORS.cmu_disabled);
               }
             }}
-            className="text-sm mt-3 flex min-h-9 items-center justify-center gap-2 rounded-xl bg-primary px-3.5 font-bold text-primary-foreground hover:opacity-90"
+            className="mt-6 flex h-14 items-center justify-center gap-2.5 rounded-2xl border border-primary/30 bg-primary-soft px-4 text-base font-bold text-primary transition-colors hover:border-primary/60"
           >
-            <IdCard className="size-5" aria-hidden="true" />
+            <IdCard className="size-6" aria-hidden="true" />
             เข้าสู่ระบบด้วย CMU Account
           </a>
-          <div className="my-3 flex items-center gap-3 text-xs text-muted-foreground" aria-hidden="true">
+          <div className="my-6 flex items-center gap-4 text-sm text-muted-foreground" aria-hidden="true">
             <span className="h-px flex-1 bg-border" />
-            หรือ
+            หรือใช้ชื่อผู้ใช้
             <span className="h-px flex-1 bg-border" />
           </div>
 
-          <form onSubmit={submit} className="grid gap-2.5">
-            <label className="grid gap-1 text-[13px] text-muted-foreground">
+          <form onSubmit={submit} className="grid gap-5">
+            <label className="grid gap-2 text-sm font-semibold">
               ชื่อผู้ใช้ (Username)
-              <input className={input} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} required />
+              <span className="relative block">
+                <UserRound className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <input className={input} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} required />
+              </span>
             </label>
-            <label className="grid gap-1 text-[13px] text-muted-foreground">
+            <label className="grid gap-2 text-sm font-semibold">
               รหัสผ่าน (Password)
-              <input className={input} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+              <span className="relative block">
+                <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <input className={`${input} pr-14`} type={showPw ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+                <button
+                  type="button"
+                  onClick={() => setShowPw((v) => !v)}
+                  aria-label={showPw ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
+                  className="absolute right-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-xl text-muted-foreground hover:text-foreground"
+                >
+                  {showPw ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
+                </button>
+              </span>
             </label>
-            <label className="flex min-h-9 items-center gap-3 text-[15px]">
+            <label className="flex min-h-10 items-center gap-3 text-[15px]">
               <input type="checkbox" className="size-5 accent-[var(--primary)]" checked={remember} onChange={(e) => changeRemember(e.target.checked)} />
-              Remember me
+              จดจำฉันไว้ในอุปกรณ์นี้
             </label>
             <button
               ref={submitBtn}
               type="submit"
               disabled={busy}
-              className="login-submit text-sm min-h-9 whitespace-nowrap rounded-xl px-3.5 font-bold disabled:opacity-50"
+              className="login-submit h-14 whitespace-nowrap rounded-2xl px-4 text-base font-bold disabled:opacity-50"
             >
               <span ref={submitLabel}>{busy ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}</span>
             </button>
           </form>
-        </Card>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

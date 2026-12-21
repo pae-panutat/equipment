@@ -558,3 +558,15 @@ html:not(.dark) nav.bottom-nav { background-color: rgb(255 255 255 / 0.9); box-s
   html:not(.dark) .app-side .nav-mark::before { bottom: 100%; background: radial-gradient(circle at 0 0, transparent 19.5px, var(--background) 20px); }
   html:not(.dark) .app-side .nav-mark::after { top: 100%; background: radial-gradient(circle at 0 100%, transparent 19.5px, var(--background) 20px); }
 }
+
+/* Login brand panel: deep green with a honeycomb and soft light, glass cards showing the product. */
+.login-panel { background: radial-gradient(800px 520px at 90% -8%, rgb(95 208 143 / 0.32), transparent 62%), radial-gradient(640px 460px at -8% 108%, rgb(46 139 86 / 0.5), transparent 62%), linear-gradient(160deg, #0e3b26 0%, #114a30 55%, #0a2c1c 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12); }
+.login-panel::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='69.282' height='120'%3E%3Cpath d='M34.641 0 69.282 20V60L34.641 80 0 60V20ZM34.641 80V120' fill='none' stroke='white' stroke-opacity='.08'/%3E%3C/svg%3E"); mask-image: radial-gradient(120% 90% at 100% 0%, #000 0%, transparent 70%); }
+.login-panel > * { position: relative; }
+.login-glass { border-radius: 20px; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.16); backdrop-filter: blur(14px); box-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.12); }
+.login-hex { position: absolute; width: 116px; height: 134px; display: grid; place-items: center; color: rgb(255 255 255 / 0.85); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(160deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.04)); }
+.login-hex-hot { color: #0e3b26; background: linear-gradient(160deg, #b8f0d0, #6fcf97); }
+.login-panel > .login-rings { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.login-rings span { position: absolute; border-radius: 9999px; border: 1px solid rgb(255 255 255 / 0.1); }
+.login-rings span:nth-child(1) { background: radial-gradient(closest-side, rgb(95 208 143 / 0.22), transparent); border-color: rgb(255 255 255 / 0.16); }
+.login-mark { background: linear-gradient(160deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.06)); border: 1px solid rgb(255 255 255 / 0.3); box-shadow: 0 24px 60px -16px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.3); backdrop-filter: blur(10px); }
