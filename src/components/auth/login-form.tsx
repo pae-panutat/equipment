@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Boxes, ClipboardCheck, Eye, EyeOff, IdCard, LockKeyhole, Monitor, ScanQrCode, UserRound } from "lucide-react";
+import { Boxes, ClipboardCheck, Eye, EyeOff, IdCard, LockKeyhole, ScanQrCode, UserRound } from "lucide-react";
 import { safeNextPath, type AuthConfig } from "@shared/index";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { apiSend } from "@/lib/api";
@@ -123,7 +123,11 @@ export function LoginForm() {
         </div>
 
         <span className="login-mark grid size-28 place-items-center rounded-[32px]" aria-hidden="true">
-          <Monitor className="size-14" strokeWidth={1.6} />
+          <svg viewBox="0 0 24 24" className="size-14" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
+            <rect x="7" y="7.5" width="10" height="7" rx="1" />
+            <path d="M10 17.5h4M12 14.5v3" />
+          </svg>
         </span>
         <h2 className="mt-8 text-5xl font-bold leading-none tracking-[-0.03em] xl:text-[56px]">Green-CMU Asset</h2>
         <p className="mt-3 text-2xl text-[#8be3b3]">Asset &amp; Maintenance</p>
@@ -151,7 +155,11 @@ export function LoginForm() {
         <div className="w-full max-w-[460px]">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <span className="grid size-12 place-items-center rounded-xl brand-mark" aria-hidden="true">
-              <Monitor className="size-6" />
+              <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
+                <rect x="7" y="7.5" width="10" height="7" rx="1" />
+                <path d="M10 17.5h4M12 14.5v3" />
+              </svg>
             </span>
             <span className="leading-tight">
               <span className="block text-lg font-bold">Green-CMU Asset</span>

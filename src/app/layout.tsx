@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   title: "CMU Asset & Maintenance",
   description: "ระบบทะเบียนอุปกรณ์และติดตามการบำรุงรักษา",
   // The icons live in public/ (that folder is what reaches the host); ?v= makes browsers drop the old cached icon.
-  icons: { icon: [{ url: "/favicon.ico?v=3", sizes: "48x48" }, { url: "/icons/icon-192.png?v=3", sizes: "192x192", type: "image/png" }] },
+  icons: { icon: [{ url: "/favicon.ico?v=4", sizes: "48x48" }, { url: "/icons/icon-192.png?v=4", sizes: "192x192", type: "image/png" }] },
 };
 
 export const viewport: Viewport = { themeColor: "#20774a", viewportFit: "cover" };
